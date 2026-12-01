@@ -4,14 +4,16 @@
 
 .DESCRIPTION
   Default (complete pack in dist\TC PowerPack):
-    1. Total Commander from totalcmd\ (without the installer's uninstaller files and wincmd.ini;
-       the launcher always passes its own configuration with /I= and /F=)
-    2. pack\ (configuration, button bars, skins, tools and plugins)
-    3. the launcher from build\Win32\Release
-    4. your licence key, only when -LicenseKey is given
+    1. pack\ (configuration, button bars, skins, tools and plugins) at the root
+    2. the launcher from build\Win32\Release at the root
+    3. Total Commander from totalcmd\, unchanged, in its own totalcmd\ subfolder
+    4. your licence key at the root, only when -LicenseKey is given; the launcher copies it
+       into totalcmd\ when it is missing there
+  Nothing of the pack lives in totalcmd\, so updating Total Commander means emptying
+  totalcmd\ and copying the new version in.
   -Release (public zip in dist\): the launcher, the clean configuration, button bars, the
-    plugin manifest, fetch-plugins.ps1 and README.txt. No Total Commander, no plugin files,
-    no licence key: whoever downloads it adds Total Commander and runs fetch-plugins.ps1.
+    plugin manifest, fetch-plugins.ps1, README.txt and an empty totalcmd\ folder. No Total
+    Commander, no plugin files, no licence key.
   Add -Zip to zip the complete pack too. Never publish a complete pack built with -LicenseKey.
 
 .EXAMPLE
@@ -52,22 +54,28 @@ if ($Release) {
   Copy-Tree $Pack $dest @('*.BAR', 'TCPowerPack.ini.sample')
   Copy-Tree "$Pack\plugins" "$dest\plugins" @('plugins.json')
   Copy-Tree $PSScriptRoot "$dest\scripts" @('fetch-plugins.ps1')
+  New-Item -ItemType Directory -Force "$dest\totalcmd" | Out-Null
+  "Install or copy Total Commander here (TOTALCMD64.EXE, TOTALCMD.EXE and their files).`r`n" |
+    Set-Content "$dest\totalcmd\PUT TOTAL COMMANDER HERE.txt" -Encoding ASCII
   @"
 TC PowerPack $version - portable launcher for Total Commander 32/64-bit
 
-1. Copy Total Commander (TOTALCMD64.EXE, TOTALCMD.EXE and its files) into this folder,
-   or install Total Commander here. Get it from https://www.ghisler.com
+1. Install or copy Total Commander into the totalcmd folder.
+   Get it from https://www.ghisler.com
 2. Download the plugins (PowerShell):
      powershell -ExecutionPolicy Bypass -File scripts\fetch-plugins.ps1
-3. Optional: put your wincmd.key licence file in this folder.
+3. Optional: put your wincmd.key licence file in this folder (not in totalcmd).
 4. Start TCPowerPack.exe. /32 or /64 picks the version; see TCPowerPack.ini.sample.
+
+To update Total Commander: delete everything in totalcmd and copy the new version in.
+Settings, plugins and tools are outside totalcmd and stay as they are.
 
 Launcher source and licence (MIT): https://github.com/onedsol/TCPowerPack
 Total Commander is shareware by Christian Ghisler. Plugins belong to their authors.
 "@ -replace "`r?`n", "`r`n" | Set-Content "$dest\README.txt" -Encoding ASCII
 } else {
-  Copy-Tree $TotalCmd $dest @('/E', '/XF', 'wincmd.key', 'wincmd.ini', 'TCUNINST.EXE', 'TCUNIN64.EXE', '*.WUL')
   Copy-Tree $Pack $dest @('/E', '/XF', 'wincmd.key', 'plugins.json')
+  Copy-Tree $TotalCmd "$dest\totalcmd" @('/E', '/XF', 'wincmd.key')
   if ($LicenseKey) { Copy-Item $LicenseKey (Join-Path $dest 'wincmd.key') }
 }
 Copy-Item $Launcher $dest

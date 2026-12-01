@@ -29,7 +29,7 @@ function Copy-Missing([string] $Source, [string] $Dest) {
 
 # Plugin folders referenced in the config, relative to the pack root
 $text = [IO.File]::ReadAllText($conf, [Text.Encoding]::GetEncoding(1252))
-$dirs = [regex]::Matches($text, '(?i)%COMMANDER_PATH%\\+([^,;"\r\n]+?\.w(cx|lx|fx|dx))') |
+$dirs = [regex]::Matches($text, '(?i)%(?:TCPP_ROOT|COMMANDER_PATH)%\\+([^,;"\r\n]+?\.w(cx|lx|fx|dx))') |
   ForEach-Object { Split-Path (($_.Groups[1].Value) -replace '\\+', '\') } |
   Sort-Object -Unique
 

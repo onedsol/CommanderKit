@@ -20,6 +20,14 @@ unit Launcher;
   When the chosen exe is missing, or cannot run on this machine, the other one is
   tried; TOTALCMD64.EXE is only tried on 64-bit Windows.
 
+  Total Commander is looked for in the totalcmd\ subfolder first (TCDir= in the ini
+  overrides), then next to the launcher. Nothing of the pack lives in totalcmd\, so it can
+  be emptied and replaced by a new Total Commander version. For that:
+    - TCPP_ROOT is set to the launcher folder; the configuration refers to the pack's
+      plugins, skins and tools as %TCPP_ROOT%\..., since %COMMANDER_PATH% is totalcmd\
+    - wincmd.key is kept next to the launcher and copied into the Total Commander folder
+      when it is missing or older there
+
   Settings come from an ini file named after the exe (TCPowerPack.ini). }
 
 interface
@@ -37,6 +45,9 @@ const
   FtpFile = 'pp_ftp.ini';
   Exe32 = 'TOTALCMD.EXE';
   Exe64 = 'TOTALCMD64.EXE';
+  TCDirName = 'totalcmd';
+  KeyFile = 'wincmd.key';
+  RootVar = 'TCPP_ROOT';
 
   MachineAmd64 = $8664;
   MachineArm64 = $AA64;
@@ -162,16 +173,42 @@ begin
   end;
 end;
 
+{ Total Commander in the totalcmd\ subfolder, or next to the launcher (flat layout). }
+function FindTCDir(const Dir, Configured: string): string;
+begin
+  if Configured <> '' then
+    Exit(IncludeTrailingPathDelimiter(ResolvePath(Dir, Configured)));
+  Result := Dir + TCDirName + PathDelim;
+  if not FileExists(Result + Exe64) and not FileExists(Result + Exe32) then
+    Result := Dir;
+end;
+
+{ Copies the licence key from the launcher folder to TCDir when missing or older there,
+  so emptying totalcmd\ for an update does not lose it. }
+procedure SyncLicenseKey(const Dir, TCDir: string);
+var
+  Src, Dst: string;
+  SrcAge, DstAge: TDateTime;
+begin
+  Src := Dir + KeyFile;
+  Dst := TCDir + KeyFile;
+  if SameText(Src, Dst) or not FileAge(Src, SrcAge) then
+    Exit;
+  if not FileAge(Dst, DstAge) or (SrcAge > DstAge) then
+    CopyFile(PChar(Src), PChar(Dst), False);
+end;
+
 function StartTC(const Exe, ConfDir, Tail, WorkDir: string): Boolean;
 begin
+  SyncLicenseKey(WorkDir, ExtractFilePath(Exe));
   Result := StartProcess(Exe, TrimRight(Format('"%s" /I="%s" /F="%s" %s',
     [Exe, ConfDir + ConfFile, ConfDir + FtpFile, Tail])), WorkDir);
 end;
 
 function Run: Integer;
 var
-  Dir, ConfDir, Tail, Wanted, Primary, Fallback: string;
-  ExeSetting, ConfSetting, PlatformSetting: string;
+  Dir, TCDir, ConfDir, Tail, Wanted, Primary, Fallback: string;
+  ExeSetting, ConfSetting, PlatformSetting, TCDirSetting: string;
   Ini: TIniFile;
   Switch: Integer;
   OS64, Want64: Boolean;
@@ -185,10 +222,14 @@ begin
     ExeSetting := Trim(Ini.ReadString('Launcher', 'Exe', ''));
     ConfSetting := Trim(Ini.ReadString('Launcher', 'ConfDir', 'conf'));
     PlatformSetting := Trim(Ini.ReadString('Launcher', 'Platform', 'auto'));
+    TCDirSetting := Trim(Ini.ReadString('Launcher', 'TCDir', ''));
   finally
     Ini.Free;
   end;
   ConfDir := IncludeTrailingPathDelimiter(ResolvePath(Dir, ConfSetting));
+  TCDir := FindTCDir(Dir, TCDirSetting);
+  { Inherited by Total Commander and its plugins }
+  SetEnvironmentVariable(RootVar, PChar(ExcludeTrailingPathDelimiter(Dir)));
 
   Tail := CommandLineTail;
   Switch := TakeSwitch(Tail);
@@ -210,14 +251,14 @@ begin
 
     if Want64 then
     begin
-      Primary := Dir + Exe64;
-      Fallback := Dir + Exe32;
+      Primary := TCDir + Exe64;
+      Fallback := TCDir + Exe32;
     end
     else
     begin
-      Primary := Dir + Exe32;
+      Primary := TCDir + Exe32;
       if OS64 then
-        Fallback := Dir + Exe64;
+        Fallback := TCDir + Exe64;
     end;
   end;
 

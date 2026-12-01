@@ -16,6 +16,35 @@ It starts Total Commander as
 
 with the quoting you typed preserved. The working directory is the launcher folder.
 
+### Pack layout
+
+```
+TC PowerPack\
+  TCPowerPack.exe       launcher
+  TCPowerPack.ini       optional settings
+  wincmd.key            your licence (optional)
+  conf\  plugins\  skins\  Tools\  *.BAR
+  totalcmd\             Total Commander, exactly as installed
+```
+
+Total Commander lives in its own `totalcmd\` folder, and nothing of the pack is stored there.
+**To update Total Commander, delete everything in `totalcmd\` and copy or install the new
+version into it.** Settings, plugins, skins and tools are outside `totalcmd\` and are not
+touched.
+
+Two things make this work:
+
+- The launcher sets `TCPP_ROOT` to its own folder, and the configuration refers to the pack's
+  files as `%TCPP_ROOT%\plugins\...`, `%TCPP_ROOT%\skins\...` and so on. `%COMMANDER_PATH%`
+  points to `totalcmd\`, so it is used only for Total Commander's own files. Start Total
+  Commander through `TCPowerPack.exe`, because a direct start does not set `TCPP_ROOT`.
+- `wincmd.key` is kept next to the launcher. The launcher copies it into `totalcmd\` when it is
+  missing or older there, so it is back after an update.
+
+The launcher looks for Total Commander in `totalcmd\` first, then next to itself, so a pack with
+Total Commander in the same folder (the original layout) still works. `TCDir=` in
+`TCPowerPack.ini` points it somewhere else.
+
 ### Which Total Commander starts
 
 The first rule that applies wins:
@@ -45,9 +74,10 @@ a renamed launcher reads its own ini.
 
 ## Keeping the folder portable
 
-Total Commander expands `%COMMANDER_PATH%` to the folder that holds the program. Any path in
-`conf\*.ini` that is written as an absolute path, such as `C:\Users\...\TC PowerPack\...`, breaks
-when the folder moves. Write those paths with `%COMMANDER_PATH%` instead.
+Any path in `conf\*.ini` that is written as an absolute path, such as
+`C:\Users\...\TC PowerPack\...`, breaks when the folder moves. Write paths to the pack's files
+with `%TCPP_ROOT%` instead, and paths to Total Commander's own files with `%COMMANDER_PATH%`.
+`export-config.ps1` converts `%COMMANDER_PATH%` paths to the pack's folders automatically.
 
 ## Build
 
@@ -110,10 +140,10 @@ with `powershell -ExecutionPolicy Bypass -File scripts\<name>.ps1`.
 ## Releasing
 
 `build-pack.ps1 -Release` makes `dist\TCPowerPack-<version>.zip` with the launcher, the
-configuration, the button bars, the plugin manifest, `fetch-plugins.ps1` and a `README.txt`.
-It contains no Total Commander, no plugin files and no licence key, so it can be attached to a
-GitHub release. Whoever downloads it copies Total Commander into the folder, runs
-`scripts\fetch-plugins.ps1` and starts `TCPowerPack.exe`.
+configuration, the button bars, the plugin manifest, `fetch-plugins.ps1`, a `README.txt` and
+an empty `totalcmd\` folder. It contains no Total Commander, no plugin files and no licence key,
+so it can be attached to a GitHub release. Whoever downloads it installs or copies Total
+Commander into `totalcmd\`, runs `scripts\fetch-plugins.ps1` and starts `TCPowerPack.exe`.
 
 Never publish a pack built with `-LicenseKey`.
 

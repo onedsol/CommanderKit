@@ -13,3 +13,8 @@
 
 ; Folder holding pp_conf.ini and pp_ftp.ini.
 ;ConfDir=conf
+
+; Folder holding Total Commander. Default: the totalcmd subfolder, or this folder when
+; totalcmd has no TOTALCMD64.EXE or TOTALCMD.EXE. A wincmd.key next to the launcher is
+; copied into it when missing or older there.
+;TCDir=totalcmd

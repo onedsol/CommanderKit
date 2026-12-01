@@ -85,7 +85,14 @@ function Write-Ini($Sections, [string] $Path) {
     if ($lines) { $out.AddRange([string[]]$lines) }
     $out.Add('')
   }
-  [IO.File]::WriteAllText($Path, ($out -join "`r`n"), $enc)
+  [IO.File]::WriteAllText($Path, (($out | ForEach-Object { Convert-PackPath $_ }) -join "`r`n"), $enc)
+}
+
+# Total Commander lives in totalcmd\, so %COMMANDER_PATH% points there. Paths to the pack's own
+# files use %TCPP_ROOT%, which the launcher sets to the pack folder.
+function Convert-PackPath([string] $Line) {
+  $Line = $Line -replace '(?i)%COMMANDER_PATH%\\+(plugins|skins|Tools|conf|temp|powerpack_)', '%TCPP_ROOT%\$1'
+  $Line -replace '(?i)^(cmd\d+=cd )%COMMANDER_PATH%\s*$', '$1%TCPP_ROOT%'
 }
 
 function Get-PluginFile([string] $Line) {
@@ -141,7 +148,8 @@ Write-Ini $conf (Join-Path $To 'conf\pp_conf.ini')
 $ftp = Read-Ini (Join-Path $From 'conf\pp_ftp.ini')
 $cleanFtp = [ordered]@{ '' = [Collections.Generic.List[string]]::new() }
 if ($ftp.Contains('General')) {
-  $cleanFtp['General'] = [Collections.Generic.List[string]]@($ftp['General'] | Where-Object { $_ -notmatch '^e-mail=' })
+  $cleanFtp['General'] = [Collections.Generic.List[string]]@($ftp['General'] |
+    Where-Object { $_ -notmatch '^e-mail=' } | ForEach-Object { $_ -replace '^LogFile=\.\\', 'LogFile=%TCPP_ROOT%\' })
 }
 if ($ftp.Contains('default')) { $cleanFtp['default'] = $ftp['default'] }
 $cleanFtp['connections'] = [Collections.Generic.List[string]]@('1=ftp.icm.edu.pl')
@@ -152,7 +160,10 @@ Write-Ini $cleanFtp (Join-Path $To 'conf\pp_ftp.ini')
 # --- plugin settings without personal data, and the text button bars
 foreach ($f in 'lsplugin.ini', 'ShellDetails.ini', 'DirSizeCalc.ini', '3dsmax.ini', 'Uninstaller64.ini') {
   $src = Join-Path $From "conf\$f"
-  if (Test-Path $src) { Copy-Item $src (Join-Path $To "conf\$f") -Force }
+  if (Test-Path $src) {
+    $lines = [IO.File]::ReadAllLines($src, $enc) | ForEach-Object { Convert-PackPath $_ }
+    [IO.File]::WriteAllText((Join-Path $To "conf\$f"), (($lines -join "`r`n") + "`r`n"), $enc)
+  }
 }
 foreach ($f in 'DEFAULT.BAR', 'NO.BAR', 'VERTICAL.BAR') {
   $src = Join-Path $From $f
