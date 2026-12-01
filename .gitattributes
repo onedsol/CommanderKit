@@ -1,0 +1,20 @@
+# Line endings: LF in the repository, CRLF in the working tree for files
+# the Delphi IDE, the resource compiler and Windows read. Same rules as c-gram.
+
+* text=auto
+
+# Delphi sources, project and resources
+*.pas       text eol=crlf
+*.dpr       text eol=crlf
+*.dproj     text eol=crlf
+*.rc        text eol=crlf
+*.manifest  text eol=crlf
+
+# Windows configuration
+*.ini       text eol=crlf
+*.sample    text eol=crlf
+
+# Binary
+*.res       binary
+*.ico       binary
+*.exe       binary

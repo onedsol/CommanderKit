@@ -1,0 +1,15 @@
+; Optional. Copy next to TCPowerPack.exe as TCPowerPack.ini (the ini takes the exe's name).
+; Every key is optional. Relative paths are relative to the launcher's folder; %VARS% are expanded.
+[Launcher]
+; Which Total Commander to start:
+;   auto = TOTALCMD64.EXE on 64-bit Windows (x64 or ARM64), TOTALCMD.EXE on 32-bit Windows
+;   64   = always TOTALCMD64.EXE
+;   32   = always TOTALCMD.EXE
+; If the chosen one is missing or cannot run on this machine, the other one is used.
+;Platform=auto
+
+; A specific program to start; overrides Platform. /32 and /64 still override this.
+;Exe=TOTALCMD64.EXE
+
+; Folder holding pp_conf.ini and pp_ftp.ini.
+;ConfDir=conf
