@@ -63,17 +63,69 @@ Info and Manifest options are switched off, so keep them off to avoid duplicate 
 icon (`src\TCPowerPack.ico`, the original PowerPack icon at 16 and 32 px) is also linked from
 the `.rc` file as `MAINICON`, so leave the IDE's Application icon setting alone.
 
-## Install
+## Project layout
 
-Copy `TCPowerPack.exe`, and optionally `TCPowerPack.ini`, into the folder with `TOTALCMD.EXE`
-and `TOTALCMD64.EXE`. In the PowerPack folder, it replaces the original `TCPowerPack.exe`, so
-keep a copy of the original. Nothing else is needed.
+```
+src/          launcher source (Delphi)
+pack/         what goes next to Total Commander
+  conf/       default configuration, with personal data removed
+  plugins/    plugins.json (committed) and the plugin files (filled in by scripts, not committed)
+  *.BAR       button bars
+scripts/      export-config, import-legacy, fetch-plugins, build-pack
+totalcmd/     Total Commander itself: install or copy it here (not committed)
+docs/         plugins-64bit.md: status of every PowerPack plugin under 64-bit TC
+dist/         build output (not committed)
+```
+
+Only text files are committed: the launcher source, the configuration, the plugin manifest and
+the scripts. Total Commander, the plugins, the skins and your licence key stay out of git.
+
+## Making a pack
+
+All scripts run from the repository folder in PowerShell. If scripts are blocked, start them
+with `powershell -ExecutionPolicy Bypass -File scripts\<name>.ps1`.
+
+1. **Total Commander:** install it into `totalcmd\`, or copy an existing installation there.
+2. **Launcher:** build `TCPowerPack.exe` as described under Build.
+3. **Configuration (only when you change settings):** after changing settings in your own pack,
+   copy them back without personal data:
+
+       .\scripts\export-config.ps1 -From "C:\path\to\your\TC PowerPack"
+
+   This drops history, window positions, panel paths, your directory menu, FTP accounts and the
+   plugins listed as obsolete in `docs\plugins-64bit.md`. Review the diff before committing.
+4. **Plugins:**
+
+       .\scripts\import-legacy.ps1 -From "C:\path\to\old\TC PowerPack"   # plugins not yet in the manifest, skins, Notepad2
+       .\scripts\fetch-plugins.ps1                                      # plugins in pack\plugins\plugins.json
+
+   `fetch-plugins.ps1` checks each download against its SHA-256. It replaces the old plugin's
+   files and keeps its settings: a differing new `.ini` is saved as `.ini.new`. RAR packages
+   need 7-Zip; without it the script reports them and the old plugin stays.
+5. **Build:**
+
+       .\scripts\build-pack.ps1 -LicenseKey "C:\path\to\wincmd.key"     # your complete pack in dist\TC PowerPack
+       .\scripts\build-pack.ps1 -Release                                # public zip in dist\
+
+## Releasing
+
+`build-pack.ps1 -Release` makes `dist\TCPowerPack-<version>.zip` with the launcher, the
+configuration, the button bars, the plugin manifest, `fetch-plugins.ps1` and a `README.txt`.
+It contains no Total Commander, no plugin files and no licence key, so it can be attached to a
+GitHub release. Whoever downloads it copies Total Commander into the folder, runs
+`scripts\fetch-plugins.ps1` and starts `TCPowerPack.exe`.
+
+Never publish a pack built with `-LicenseKey`.
 
 ## Plugins
 
 64-bit Total Commander loads only 64-bit plugins. For a plugin listed as `x.wcx`, it looks for
-`x.wcx64` in the same folder. In PowerPack 1.6, 38 of the 153 plugin files have a 64-bit version.
-The rest do not load under the 64-bit program. Start with `/32` to use them.
+`x.wcx64` in the same folder. [docs/plugins-64bit.md](docs/plugins-64bit.md) lists every
+PowerPack plugin with its 64-bit status, updates and replacements. Plugins that exist only as
+32-bit work when Total Commander is started with `/32`.
+
+To add or update a plugin in the manifest, add its official download URL, SHA-256, size and
+target folder to `pack\plugins\plugins.json`, and its entry to `pack\conf\pp_conf.ini`.
 
 ## License
 

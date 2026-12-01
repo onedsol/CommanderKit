@@ -1,0 +1,157 @@
+{
+    "$comment":  "Plugins downloaded by scripts/fetch-plugins.ps1 into pack/. Every other plugin in pack/conf/pp_conf.ini is copied from an existing PowerPack by scripts/import-legacy.ps1. Status and research: docs/plugins-64bit.md.",
+    "plugins":  [
+                    {
+                        "name":  "Exif",
+                        "version":  "2.8",
+                        "url":  "https://plugins.ghisler.com/content/wdx_exif.zip",
+                        "sha256":  "b04f7e97d1fd112dce29d3817e5fbf356012283e7c3a928682a28f48a66f0e75",
+                        "size":  143143,
+                        "target":  "plugins/wdx/exif"
+                    },
+                    {
+                        "name":  "SFTP",
+                        "version":  "3.10",
+                        "url":  "https://www.totalcommander.ch/win/fs/sftpplug.zip",
+                        "sha256":  "85444ce70dca6cd598fb75de4ff61250637e7f0d75bd96e648d8d9e9f3377a88",
+                        "size":  809692,
+                        "target":  "plugins/wfx/sftpplug"
+                    },
+                    {
+                        "name":  "xz",
+                        "version":  "1.3",
+                        "url":  "https://plugins.ghisler.com/plugins/wcx_xz13.zip",
+                        "sha256":  "a5832948c3289de644b00c26921b2f6df22524b7e67699f523b62bae812b3cd4",
+                        "size":  470199,
+                        "target":  "plugins/wcx/xz"
+                    },
+                    {
+                        "name":  "WebDAV",
+                        "version":  "3.2",
+                        "url":  "https://plugins.ghisler.com/fsplugins/webdav.zip",
+                        "sha256":  "ecfb49241855149e11e9426572577ed1192622aa408d080c64e313b742ed4008",
+                        "size":  795734,
+                        "target":  "plugins/wfx/davplug"
+                    },
+                    {
+                        "name":  "Z",
+                        "version":  "1.0",
+                        "url":  "https://plugins.ghisler.com/plugins/zplugin.zip",
+                        "sha256":  "a8cdd4103c3604100ae5814ae2e06db087354325aa8f073da309a4e8a736eca4",
+                        "size":  89949,
+                        "target":  "plugins/wcx/z"
+                    },
+                    {
+                        "name":  "AviWcx",
+                        "version":  "1.5",
+                        "url":  "https://plugins.ghisler.com/plugins/aviwcx.zip",
+                        "sha256":  "f6999d1ae939c56a958c1c6f9c8e84c2642ed2b54c23c36b043e4d580a31e214",
+                        "size":  394331,
+                        "target":  "plugins/wcx/avi"
+                    },
+                    {
+                        "name":  "Imagine (32-bit)",
+                        "version":  "2.3.0",
+                        "url":  "https://plugins.ghisler.com/lsplugins/wlx_imagine.zip",
+                        "sha256":  "74911d23afe0278a23d2ff0a3ece159c5a7fabacdc1df42301aaaa701fe56281",
+                        "size":  1460615,
+                        "target":  "plugins/wlx/imagine"
+                    },
+                    {
+                        "name":  "Imagine (64-bit)",
+                        "version":  "2.3.0",
+                        "url":  "https://plugins.ghisler.com/lsplugins/wlx_imagine_x64.zip",
+                        "sha256":  "bcd0906ca0ab67c5528b5f600d38e97caa808c5a66e8872f7a8ea1ed7bf272f5",
+                        "size":  1901328,
+                        "target":  "plugins/wlx/imagine"
+                    },
+                    {
+                        "name":  "WPD (Windows Media Audio 2)",
+                        "version":  "1.4",
+                        "url":  "https://plugins.ghisler.com/fsplugins/wpdplug.zip",
+                        "sha256":  "fe784eb3991c75211c58579f5dcba7538390f379fe6e41ab84f5130b79b0993c",
+                        "size":  150352,
+                        "target":  "plugins/wfx/wpdplug"
+                    },
+                    {
+                        "name":  "DirSizeCalc",
+                        "version":  "2.21",
+                        "url":  "https://plugins.ghisler.com/content/wdx_dirsizecalc.zip",
+                        "sha256":  "721a2caa33e6dbdd7fdab24c5742730414940adf81f9631ff99067a68a8e1ef6",
+                        "size":  321383,
+                        "target":  "plugins/wdx/dirsizecalc"
+                    },
+                    {
+                        "name":  "ExeFormat",
+                        "version":  "0.6b",
+                        "url":  "https://plugins.ghisler.com/content/wdx_exeformat.rar",
+                        "sha256":  "03275d2b9acc77bfdc0d1cd624e4a2c6cd0c95bc61ebc4e01acc708f5385aab9",
+                        "size":  133239,
+                        "target":  "plugins/wdx/exeformat"
+                    },
+                    {
+                        "name":  "ShellDetails",
+                        "version":  "1.26",
+                        "url":  "https://plugins.ghisler.com/content/wdx_shelldetails.zip",
+                        "sha256":  "08e0d38ef7a1db2c4eb3ac76a4ca5e33ad43f3c874b12ce1d7efdf357a6e02a5",
+                        "size":  134242,
+                        "target":  "plugins/wdx/ShellDetails"
+                    },
+                    {
+                        "name":  "TextSearch",
+                        "version":  "1.4.3",
+                        "url":  "https://plugins.ghisler.com/content/wdx_textsearch.zip",
+                        "sha256":  "a7a393af8127180d0e47dbb867ec10674ac1b0aa7eff124252cc075ba9f14585",
+                        "size":  484942,
+                        "target":  "plugins/wdx/TextSearch"
+                    },
+                    {
+                        "name":  "MakeBat",
+                        "version":  "1.5",
+                        "url":  "https://plugins.ghisler.com/plugins/makebat.zip",
+                        "sha256":  "f5c645f8665b65860cf876c365c6e9dbf33870ba81f519324ccf6870eb87f6c4",
+                        "size":  135708,
+                        "target":  "plugins/wcx/makebat",
+                        "exclude":  [
+                                        "source/*"
+                                    ]
+                    },
+                    {
+                        "name":  "LZMA",
+                        "version":  "2.1",
+                        "url":  "https://plugins.ghisler.com/plugins/wcx_lzma21.zip",
+                        "sha256":  "48550574e8092660b03bb78ce3188b5b57b646d3dfcbe6d92ffab2d6cee1cfff",
+                        "size":  202003,
+                        "target":  "plugins/wcx/lzma"
+                    },
+                    {
+                        "name":  "RPM + CPIO",
+                        "version":  "1.7 / 1.6",
+                        "url":  "https://plugins.ghisler.com/plugins/wcx_rpm_cpio.zip",
+                        "sha256":  "453ee602e04dc3ec51eb0bdf7ad8a4ef388865e8ff2379ebbb6694d91f31d3d6",
+                        "size":  316255,
+                        "target":  "plugins/wcx",
+                        "nested":  {
+                                       "wcx_rpm_1.7.rar":  "rpm",
+                                       "wcx_cpio_1.6.rar":  "cpio"
+                                   }
+                    },
+                    {
+                        "name":  "CatalogMaker",
+                        "version":  "4.1.3",
+                        "url":  "https://plugins.ghisler.com/plugins/catalogmaker.zip",
+                        "sha256":  "ba0620934752e9c418bc7ea8e2745d036e7e27306caaef1bb0d4490acc34c3f0",
+                        "size":  710805,
+                        "target":  "plugins/wcx/catalogmaker"
+                    },
+                    {
+                        "name":  "Services2",
+                        "version":  "0.8.1",
+                        "url":  "https://plugins.ghisler.com/fsplugins/wfx_services2.rar",
+                        "sha256":  "e9bb00bbc664ad33c12a8561eeb8c282465f3ba273f5428f346332d12bb10f01",
+                        "size":  1058014,
+                        "target":  "plugins/wfx/services2",
+                        "note":  "New plugin; replaces Services.wfx. Register it in pp_conf.ini after it is unpacked."
+                    }
+                ]
+}

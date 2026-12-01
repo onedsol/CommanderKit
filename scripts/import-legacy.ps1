@@ -1,0 +1,54 @@
+<#
+.SYNOPSIS
+  Copies plugins, skins and tools that pack\conf\pp_conf.ini refers to from an existing PowerPack.
+
+.DESCRIPTION
+  Every plugin listed in pack\conf\pp_conf.ini is copied, folder by folder, from the old pack into
+  pack\plugins. The skins, Notepad2 (the configured editor) and the PowerPack readme files are
+  copied too. Existing files are never overwritten, so plugins already updated by
+  fetch-plugins.ps1 stay updated whichever script runs first.
+  Everything copied here is third-party software and is excluded from git (.gitignore).
+
+.EXAMPLE
+  .\scripts\import-legacy.ps1 -From "$env:USERPROFILE\Desktop\TC PowerPack"
+#>
+param(
+  [Parameter(Mandatory)] [string] $From,
+  [string] $To = (Join-Path $PSScriptRoot '..\pack')
+)
+$ErrorActionPreference = 'Stop'
+$To = [IO.Path]::GetFullPath($To)
+$conf = Join-Path $To 'conf\pp_conf.ini'
+if (-not (Test-Path $conf)) { throw "$conf not found. Run export-config.ps1 first." }
+
+function Copy-Missing([string] $Source, [string] $Dest) {
+  # /XC /XN /XO: skip files that already exist in the destination
+  robocopy $Source $Dest /E /XC /XN /XO /NJH /NJS /NFL /NDL /NP | Out-Null
+  if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE): $Source" }
+}
+
+# Plugin folders referenced in the config, relative to the pack root
+$text = [IO.File]::ReadAllText($conf, [Text.Encoding]::GetEncoding(1252))
+$dirs = [regex]::Matches($text, '(?i)%COMMANDER_PATH%\\+([^,;"\r\n]+?\.w(cx|lx|fx|dx))') |
+  ForEach-Object { Split-Path (($_.Groups[1].Value) -replace '\\+', '\') } |
+  Sort-Object -Unique
+
+$copied = 0; $missing = @()
+foreach ($dir in $dirs) {
+  $src = Join-Path $From $dir
+  if (-not (Test-Path $src)) { $missing += $dir; continue }
+  Copy-Missing $src (Join-Path $To $dir)
+  $copied++
+}
+
+# Skins (icon and bar libraries, skins.exe), the editor and the PowerPack readme files
+if (Test-Path (Join-Path $From 'skins')) { Copy-Missing (Join-Path $From 'skins') (Join-Path $To 'skins') }
+New-Item -ItemType Directory -Force (Join-Path $To 'Tools') | Out-Null
+foreach ($f in 'Tools\notepad2.exe', 'Tools\Notepad2.txt', 'powerpack_en.txt', 'powerpack_pl.txt') {
+  $src = Join-Path $From $f; $dst = Join-Path $To $f
+  if ((Test-Path $src) -and -not (Test-Path $dst)) { Copy-Item $src $dst }
+}
+
+"Plugin folders copied: $copied of $($dirs.Count)"
+if ($missing) { "Not found in ${From}:"; $missing | ForEach-Object { "  $_" } }
+exit 0   # robocopy leaves 1 ("files copied") in $LASTEXITCODE
