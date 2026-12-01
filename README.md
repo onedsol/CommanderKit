@@ -74,3 +74,11 @@ keep a copy of the original. Nothing else is needed.
 64-bit Total Commander loads only 64-bit plugins. For a plugin listed as `x.wcx`, it looks for
 `x.wcx64` in the same folder. In PowerPack 1.6, 38 of the 153 plugin files have a 64-bit version.
 The rest do not load under the 64-bit program. Start with `/32` to use them.
+
+## License
+
+The launcher's source is under the MIT License. See [LICENSE](LICENSE).
+
+The icon (`src/TCPowerPack.ico`) is from TC PowerPack 1.6 by Adam Bukowinski [BuKoX] and is not
+covered by the MIT License. Total Commander is shareware by Christian Ghisler and is not part of
+this repository.
