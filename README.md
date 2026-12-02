@@ -79,29 +79,52 @@ Any path in `conf\*.ini` that is written as an absolute path, such as
 with `%TCPP_ROOT%` instead, and paths to Total Commander's own files with `%COMMANDER_PATH%`.
 `export-config.ps1` converts `%COMMANDER_PATH%` paths to the pack's folders automatically.
 
+Keep the pack in a folder whose path uses only characters of the Windows code page (on a
+Western European Windows: letters such as `é` and `ü` are fine, `日本` is not). Total Commander
+does not load plugins from other folders, whichever way their path is written.
+
 ## Build
 
-You need RAD Studio / Delphi 13. The Community edition has no command-line compiler, so build
-in the IDE:
+The launcher builds with Free Pascal from the command line, or with Delphi in the IDE. Both
+put it in `build\Win32\Release\TCPowerPack.exe`, which `build-pack.ps1` uses.
+
+### Free Pascal (no IDE)
+
+You need Free Pascal 3.2 for Win32 (i386-win32) with `windres`. Both come with the Lazarus and
+FPC installers for Windows; the script finds them in `C:\lazarus`, `C:\FPC`, Program Files or
+the PATH, or takes `-Fpc <path to fpc.exe>`.
+
+    .\scripts\build-launcher.ps1
+
+The Free Pascal build is about 50 KB.
+
+### Delphi (RAD Studio 13)
 
 1. Open `src\TCPowerPack.dproj`.
 2. Choose the Win32 platform and the Release configuration, then run Build.
-3. The output goes to `build\Win32\Release\TCPowerPack.exe`.
 
 The project's version info and manifest come from `src\TCPowerPack.rc`. The IDE's own Version
 Info and Manifest options are switched off, so keep them off to avoid duplicate resources. The
 icon (`src\TCPowerPack.ico`, the original PowerPack icon at 16 and 32 px) is also linked from
 the `.rc` file as `MAINICON`, so leave the IDE's Application icon setting alone.
 
+### Writing code for both compilers
+
+`Launcher.pas` uses only the `Windows` unit and calls the Unicode (`...W`) Windows functions
+directly, with its own small string and path helpers. Free Pascal 3.2's `Windows`, `SysUtils`
+and `IniFiles` units use the ANSI versions, which would break folders whose names are outside
+the Windows code page. Keep new code to the same rule, and use `{$IFDEF FPC}` only where the two
+compilers really differ.
+
 ## Project layout
 
 ```
-src/          launcher source (Delphi)
+src/          launcher source (Delphi and Free Pascal)
 pack/         what goes next to Total Commander
   conf/       default configuration, with personal data removed
   plugins/    plugins.json (committed) and the plugin files (filled in by scripts, not committed)
   *.BAR       button bars
-scripts/      export-config, import-legacy, fetch-plugins, build-pack
+scripts/      build-launcher, export-config, import-legacy, fetch-plugins, build-pack
 totalcmd/     Total Commander itself: install or copy it here (not committed)
 docs/         plugins-64bit.md: status of every PowerPack plugin under 64-bit TC
 dist/         build output (not committed)
@@ -116,7 +139,7 @@ All scripts run from the repository folder in PowerShell. If scripts are blocked
 with `powershell -ExecutionPolicy Bypass -File scripts\<name>.ps1`.
 
 1. **Total Commander:** install it into `totalcmd\`, or copy an existing installation there.
-2. **Launcher:** build `TCPowerPack.exe` as described under Build.
+2. **Launcher:** `.\scripts\build-launcher.ps1`, or build in Delphi (see Build).
 3. **Configuration (only when you change settings):** after changing settings in your own pack,
    copy them back without personal data:
 

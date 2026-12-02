@@ -28,7 +28,15 @@ unit Launcher;
     - wincmd.key is kept next to the launcher and copied into the Total Commander folder
       when it is missing or older there
 
-  Settings come from an ini file named after the exe (TCPowerPack.ini). }
+  Settings come from an ini file named after the exe (TCPowerPack.ini).
+
+  The unit compiles with Delphi and with Free Pascal. It calls the Unicode (W) Windows
+  functions directly and has its own small string helpers, because Free Pascal 3.2's
+  Windows and SysUtils units map to the ANSI versions. }
+
+{$IFDEF FPC}
+  {$MODE DELPHIUNICODE}
+{$ENDIF}
 
 interface
 
@@ -37,7 +45,7 @@ function Run: Integer;
 implementation
 
 uses
-  Winapi.Windows, System.SysUtils, System.IniFiles;
+  {$IFDEF FPC} Windows {$ELSE} Winapi.Windows {$ENDIF};
 
 const
   AppTitle = 'TC PowerPack';
@@ -48,24 +56,172 @@ const
   TCDirName = 'totalcmd';
   KeyFile = 'wincmd.key';
   RootVar = 'TCPP_ROOT';
+  IniSection = 'Launcher';
+  PathDelim = '\';
 
   MachineAmd64 = $8664;
   MachineArm64 = $AA64;
+  ProcessorAmd64 = 9;
+  ProcessorIA64 = 6;
   ProcessorArm64 = 12;
+  ErrorBadExeFormat = 193;           // ERROR_BAD_EXE_FORMAT
+  ErrorExeMachineTypeMismatch = 216; // ERROR_EXE_MACHINE_TYPE_MISMATCH
 
 type
   TIsWow64Process2 = function(hProcess: THandle; out ProcessMachine,
     NativeMachine: Word): BOOL; stdcall;
 
-procedure ShowError(const Msg: string);
+{ --- string and path helpers }
+
+function Trim(const S: string): string;
+var
+  First, Last: Integer;
 begin
-  MessageBox(0, PChar(Msg), AppTitle, MB_OK or MB_ICONERROR);
+  First := 1;
+  Last := Length(S);
+  while (First <= Last) and (S[First] <= ' ') do
+    Inc(First);
+  while (Last >= First) and (S[Last] <= ' ') do
+    Dec(Last);
+  Result := Copy(S, First, Last - First + 1);
 end;
 
-function ProgramDir: string;
+function LastDelimiter(const S: string; C: Char): Integer;
 begin
-  Result := ExtractFilePath(ParamStr(0));
+  Result := Length(S);
+  while (Result > 0) and (S[Result] <> C) do
+    Dec(Result);
 end;
+
+function ExtractFilePath(const FileName: string): string;
+begin
+  Result := Copy(FileName, 1, LastDelimiter(FileName, PathDelim));
+end;
+
+function IncludeTrailingPathDelimiter(const S: string): string;
+begin
+  Result := S;
+  if (Result = '') or (Result[Length(Result)] <> PathDelim) then
+    Result := Result + PathDelim;
+end;
+
+function ExcludeTrailingPathDelimiter(const S: string): string;
+begin
+  Result := S;
+  if (Result <> '') and (Result[Length(Result)] = PathDelim) then
+    SetLength(Result, Length(Result) - 1);
+end;
+
+function IsAbsolutePath(const S: string): Boolean;
+begin
+  Result := ((Length(S) >= 2) and (S[2] = ':')) or (Copy(S, 1, 2) = '\\');
+end;
+
+function SameTextAscii(const A, B: string): Boolean;
+var
+  I: Integer;
+  CA, CB: Char;
+begin
+  Result := Length(A) = Length(B);
+  I := 1;
+  while Result and (I <= Length(A)) do
+  begin
+    CA := A[I];
+    CB := B[I];
+    if (CA >= 'a') and (CA <= 'z') then
+      Dec(CA, 32);
+    if (CB >= 'a') and (CB <= 'z') then
+      Dec(CB, 32);
+    Result := CA = CB;
+    Inc(I);
+  end;
+end;
+
+{ --- Windows wrappers }
+
+procedure ShowError(const Msg: string);
+begin
+  MessageBoxW(0, PWideChar(Msg), AppTitle, MB_OK or MB_ICONERROR);
+end;
+
+function SysErrorMessage(Code: DWORD): string;
+var
+  Buf: array[0..1023] of WideChar;
+  Len: DWORD;
+begin
+  Len := FormatMessageW(FORMAT_MESSAGE_FROM_SYSTEM or FORMAT_MESSAGE_IGNORE_INSERTS, nil,
+    Code, 0, @Buf[0], Length(Buf), nil);
+  SetString(Result, PWideChar(@Buf[0]), Len);
+  Result := Trim(Result);
+end;
+
+function ModuleFileName: string;
+var
+  Buf: array[0..32767] of WideChar;
+  Len: DWORD;
+begin
+  Len := GetModuleFileNameW(0, @Buf[0], Length(Buf));
+  SetString(Result, PWideChar(@Buf[0]), Len);
+end;
+
+function ExpandFileName(const S: string): string;
+var
+  Buf: array[0..32767] of WideChar;
+  Part: PWideChar;
+  Len: DWORD;
+begin
+  Len := GetFullPathNameW(PWideChar(S), Length(Buf), @Buf[0], Part);
+  if (Len = 0) or (Len >= DWORD(Length(Buf))) then
+    Exit(S);
+  SetString(Result, PWideChar(@Buf[0]), Len);
+end;
+
+function ExpandEnv(const S: string): string;
+var
+  Len: DWORD;
+begin
+  Len := ExpandEnvironmentStringsW(PWideChar(S), nil, 0);
+  if Len = 0 then
+    Exit(S);
+  SetLength(Result, Len);
+  ExpandEnvironmentStringsW(PWideChar(S), PWideChar(Result), Len);
+  SetLength(Result, Len - 1);
+end;
+
+{ File's last-write time as a number; False when there is no such file. }
+function GetFileTime64(const FileName: string; out Time: Int64): Boolean;
+var
+  Data: TWin32FindDataW;
+  H: THandle;
+begin
+  H := FindFirstFileW(PWideChar(FileName), Data);
+  Result := H <> INVALID_HANDLE_VALUE;
+  if not Result then
+    Exit;
+  FindClose(H);
+  Result := Data.dwFileAttributes and FILE_ATTRIBUTE_DIRECTORY = 0;
+  Time := Int64(Data.ftLastWriteTime.dwHighDateTime) shl 32 or Data.ftLastWriteTime.dwLowDateTime;
+end;
+
+function FileExists(const FileName: string): Boolean;
+var
+  Time: Int64;
+begin
+  Result := GetFileTime64(FileName, Time);
+end;
+
+function ReadIni(const IniFile, Key, Default: string): string;
+var
+  Buf: array[0..1023] of WideChar;
+  Len: DWORD;
+begin
+  Len := GetPrivateProfileStringW(IniSection, PWideChar(Key), PWideChar(Default), @Buf[0],
+    Length(Buf), PWideChar(IniFile));
+  SetString(Result, PWideChar(@Buf[0]), Len);
+  Result := Trim(Result);
+end;
+
+{ --- launcher logic }
 
 { True on x64, ARM64 and IA64 Windows, also when this exe runs as 32-bit under WOW64. }
 function Is64BitWindows: Boolean;
@@ -80,13 +236,14 @@ var
   SI: TSystemInfo;
 begin
   { IsWow64Process2 (Windows 10 1511+) also reports ARM64 hosts correctly. }
-  @IsWow64Process2 := GetProcAddress(GetModuleHandle(kernel32), 'IsWow64Process2');
+  IsWow64Process2 := TIsWow64Process2(GetProcAddress(GetModuleHandleW('kernel32.dll'),
+    PAnsiChar('IsWow64Process2')));
   if Assigned(IsWow64Process2) and
     IsWow64Process2(GetCurrentProcess, ProcessMachine, NativeMachine) then
     Exit((NativeMachine = MachineAmd64) or (NativeMachine = MachineArm64));
-  GetNativeSystemInfo(SI);
-  Result := (SI.wProcessorArchitecture = PROCESSOR_ARCHITECTURE_AMD64) or
-    (SI.wProcessorArchitecture = PROCESSOR_ARCHITECTURE_IA64) or
+  GetNativeSystemInfo({$IFDEF FPC}@{$ENDIF}SI);
+  Result := (SI.wProcessorArchitecture = ProcessorAmd64) or
+    (SI.wProcessorArchitecture = ProcessorIA64) or
     (SI.wProcessorArchitecture = ProcessorArm64);
 end;
 {$ENDIF}
@@ -94,9 +251,9 @@ end;
 { Command line after the program name, quoting left exactly as typed. }
 function CommandLineTail: string;
 var
-  P: PChar;
+  P: PWideChar;
 begin
-  P := GetCommandLine;
+  P := GetCommandLineW;
   if P^ = '"' then
   begin
     Inc(P);
@@ -122,24 +279,12 @@ begin
   if (Length(Tail) < 3) or ((Length(Tail) > 3) and (Tail[4] > ' ')) then
     Exit;
   S := Copy(Tail, 1, 3);
-  if SameText(S, '/32') then
+  if S = '/32' then
     Result := 32
-  else if SameText(S, '/64') then
+  else if S = '/64' then
     Result := 64;
   if Result <> 0 then
-    Tail := TrimLeft(Copy(Tail, 4, MaxInt));
-end;
-
-function ExpandEnv(const S: string): string;
-var
-  Len: DWORD;
-begin
-  Len := ExpandEnvironmentStrings(PChar(S), nil, 0);
-  if Len = 0 then
-    Exit(S);
-  SetLength(Result, Len);
-  ExpandEnvironmentStrings(PChar(S), PChar(Result), Len);
-  SetLength(Result, Len - 1);
+    Tail := Trim(Copy(Tail, 4, MaxInt));
 end;
 
 { Expands %VARS%; a relative path is taken relative to Dir. }
@@ -148,7 +293,7 @@ var
   S: string;
 begin
   S := ExpandEnv(Path);
-  if ExtractFileDrive(S) <> '' then
+  if IsAbsolutePath(S) then
     Result := ExpandFileName(S)
   else
     Result := ExpandFileName(IncludeTrailingPathDelimiter(Dir) + S);
@@ -156,16 +301,17 @@ end;
 
 function StartProcess(const Exe, CmdLine, WorkDir: string): Boolean;
 var
-  SI: TStartupInfo;
+  SI: TStartupInfoW;
   PI: TProcessInformation;
   Buf: string;
 begin
   Buf := CmdLine;
   UniqueString(Buf);
   FillChar(SI, SizeOf(SI), 0);
+  FillChar(PI, SizeOf(PI), 0);
   SI.cb := SizeOf(SI);
-  Result := CreateProcess(PChar(Exe), PChar(Buf), nil, nil, False, 0, nil,
-    PChar(WorkDir), SI, PI);
+  Result := CreateProcessW(PWideChar(Exe), PWideChar(Buf), nil, nil, False, 0, nil,
+    PWideChar(WorkDir), SI, PI);
   if Result then
   begin
     CloseHandle(PI.hThread);
@@ -188,48 +334,49 @@ end;
 procedure SyncLicenseKey(const Dir, TCDir: string);
 var
   Src, Dst: string;
-  SrcAge, DstAge: TDateTime;
+  SrcTime, DstTime: Int64;
 begin
   Src := Dir + KeyFile;
   Dst := TCDir + KeyFile;
-  if SameText(Src, Dst) or not FileAge(Src, SrcAge) then
+  if SameTextAscii(Src, Dst) or not GetFileTime64(Src, SrcTime) then
     Exit;
-  if not FileAge(Dst, DstAge) or (SrcAge > DstAge) then
-    CopyFile(PChar(Src), PChar(Dst), False);
+  if not GetFileTime64(Dst, DstTime) or (SrcTime > DstTime) then
+    CopyFileW(PWideChar(Src), PWideChar(Dst), False);
 end;
 
 function StartTC(const Exe, ConfDir, Tail, WorkDir: string): Boolean;
+var
+  CmdLine: string;
 begin
   SyncLicenseKey(WorkDir, ExtractFilePath(Exe));
-  Result := StartProcess(Exe, TrimRight(Format('"%s" /I="%s" /F="%s" %s',
-    [Exe, ConfDir + ConfFile, ConfDir + FtpFile, Tail])), WorkDir);
+  CmdLine := '"' + Exe + '" /I="' + ConfDir + ConfFile + '" /F="' + ConfDir + FtpFile + '"';
+  if Tail <> '' then
+    CmdLine := CmdLine + ' ' + Tail;
+  Result := StartProcess(Exe, CmdLine, WorkDir);
 end;
 
 function Run: Integer;
 var
-  Dir, TCDir, ConfDir, Tail, Wanted, Primary, Fallback: string;
+  ExePath, IniFile, Dir, TCDir, ConfDir, Tail, Wanted, Primary, Fallback: string;
   ExeSetting, ConfSetting, PlatformSetting, TCDirSetting: string;
-  Ini: TIniFile;
   Switch: Integer;
   OS64, Want64: Boolean;
   Err: DWORD;
 begin
   Result := 1;
-  Dir := ProgramDir;
+  ExePath := ModuleFileName;
+  Dir := ExtractFilePath(ExePath);
+  { Settings file named after the exe: TCPowerPack.exe reads TCPowerPack.ini }
+  IniFile := Copy(ExePath, 1, LastDelimiter(ExePath, '.') - 1) + '.ini';
 
-  Ini := TIniFile.Create(ChangeFileExt(ParamStr(0), '.ini'));
-  try
-    ExeSetting := Trim(Ini.ReadString('Launcher', 'Exe', ''));
-    ConfSetting := Trim(Ini.ReadString('Launcher', 'ConfDir', 'conf'));
-    PlatformSetting := Trim(Ini.ReadString('Launcher', 'Platform', 'auto'));
-    TCDirSetting := Trim(Ini.ReadString('Launcher', 'TCDir', ''));
-  finally
-    Ini.Free;
-  end;
+  ExeSetting := ReadIni(IniFile, 'Exe', '');
+  ConfSetting := ReadIni(IniFile, 'ConfDir', 'conf');
+  PlatformSetting := ReadIni(IniFile, 'Platform', 'auto');
+  TCDirSetting := ReadIni(IniFile, 'TCDir', '');
   ConfDir := IncludeTrailingPathDelimiter(ResolvePath(Dir, ConfSetting));
   TCDir := FindTCDir(Dir, TCDirSetting);
   { Inherited by Total Commander and its plugins }
-  SetEnvironmentVariable(RootVar, PChar(ExcludeTrailingPathDelimiter(Dir)));
+  SetEnvironmentVariableW(RootVar, PWideChar(ExcludeTrailingPathDelimiter(Dir)));
 
   Tail := CommandLineTail;
   Switch := TakeSwitch(Tail);
@@ -278,7 +425,7 @@ begin
   begin
     { e.g. /64 on 32-bit Windows, or x64 on ARM64 Windows 10 }
     Err := GetLastError;
-    if ((Err = ERROR_BAD_EXE_FORMAT) or (Err = ERROR_EXE_MACHINE_TYPE_MISMATCH)) and
+    if ((Err = ErrorBadExeFormat) or (Err = ErrorExeMachineTypeMismatch)) and
       (Fallback <> '') and FileExists(Fallback) and
       StartTC(Fallback, ConfDir, Tail, Dir) then
       Exit(0);
