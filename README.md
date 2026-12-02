@@ -85,7 +85,7 @@ A skin is a folder `skins\<name>\` with any of: `files.dll` (file icons), `drive
 icons), `<name>.bar` (button bar) and `<name>.tpl` (its `[colors]` section sets the panel
 colours). Switch with the user menu's *Skins* entries, or directly:
 
-    CommanderKit.exe /skin smooth
+    CommanderKit.exe /skin tcpck
     CommanderKit.exe /skin default      # Total Commander's own icons and DEFAULT.BAR
 
 The launcher closes a Total Commander running from the pack (it saves its settings on exit),
@@ -93,9 +93,11 @@ writes the skin into `conf\wincmd.ini` with `%COMMANDERKIT_ROOT%` paths, and sta
 Commander again. Font settings in the old `.tpl` files are ignored: they were written for one
 screen resolution. This replaces TC PowerPack's `skins.exe`, which edited `pp_conf.ini`.
 
-The four skins (smooth, tcpck, futurist, wincmd) come from TC PowerPack 1.6 and are copied by
-`import-legacy.ps1`; they are not in the repository or the release zip, where only
-`/skin default` works until skins are added.
+The base configuration uses `default`. The one bundled skin, **tcpck**, comes from TC PowerPack
+1.6 with file icons by samlab.ws (www.samlab.ws). It is third-party artwork: `import-legacy.ps1`
+copies it into your own pack, and it is not in the repository or the release zip. TC PowerPack's
+other skins (smooth, futurist, wincmd) are left out: their icon libraries are 16-bit (NE) files
+that 64-bit Total Commander cannot load. Icon libraries must be 32-bit or 64-bit (PE) DLLs.
 
 ## Keeping the folder portable
 

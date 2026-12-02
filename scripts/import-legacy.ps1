@@ -46,9 +46,17 @@ foreach ($dir in $dirs) {
 
 # Skins (icon and bar libraries) and the editor. TC PowerPack's skins.exe is left out: it edits
 # pp_conf.ini and %COMMANDER_PATH%; CommanderKit.exe /skin <name> switches skins instead.
-if (Test-Path (Join-Path $From 'skins')) { Copy-Missing (Join-Path $From 'skins') (Join-Path $To 'skins') @('skins.exe') }
-$oldSwitcher = Join-Path $To 'skins\skins.exe'
-if (Test-Path $oldSwitcher) { Remove-Item $oldSwitcher }
+# smooth, futurist and wincmd are left out too: their icon libraries are 16-bit (NE) files that
+# 64-bit Total Commander cannot load. tcpck works (icons by samlab.ws, via TC PowerPack 1.6).
+$skipSkins = 'smooth', 'futurist', 'wincmd'
+if (Test-Path (Join-Path $From 'skins')) {
+  robocopy (Join-Path $From 'skins') (Join-Path $To 'skins') /E /XC /XN /XO /NJH /NJS /NFL /NDL /NP /XF skins.exe /XD @skipSkins | Out-Null
+  if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE): skins" }
+}
+foreach ($old in @('skins.exe') + $skipSkins) {
+  $p = Join-Path $To "skins\$old"
+  if (Test-Path $p) { Remove-Item $p -Recurse -Force }
+}
 
 # Button bars point at their icons as %COMMANDER_PATH%\skins\...; Total Commander is in
 # totalcmd\ now, so the pack's own files are %COMMANDERKIT_ROOT%\... (safe to repeat)

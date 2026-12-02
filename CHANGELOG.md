@@ -15,8 +15,14 @@ All notable changes to CommanderKit. The version is in `VERSION`; change it with
 - The skins' button bars pointed at `%COMMANDER_PATH%\skins\...`, which is `totalcmd\` now, so
   their icons were missing; `import-legacy.ps1` rewrites them to `%COMMANDERKIT_ROOT%`.
 
+### Changed
+- The base configuration uses Total Commander's own icons and `DEFAULT.BAR` (the `default`
+  skin) instead of the smooth skin.
+
 ### Removed
 - TC PowerPack's `skins.exe` (it edits `pp_conf.ini` and cannot work in CommanderKit) and its icon.
+- The smooth, futurist and wincmd skins: their icon libraries are 16-bit (NE) files that
+  64-bit Total Commander cannot load. tcpck (icons by samlab.ws) stays, in local packs only.
 
 ## [1.0.0] - 2026-12-02
 

@@ -65,6 +65,10 @@ $genericDirMenu = @(
 )
 $projectUrl = 'https://github.com/onedsol/CommanderKit'
 
+# TC PowerPack skins whose icon libraries are 16-bit (NE) files that 64-bit Total Commander
+# cannot load; tcpck (32-bit PE) works and stays
+$removedSkins = 'smooth', 'futurist', 'wincmd'
+
 function Read-Ini([string] $Path) {
   # Ordered list of sections, each an ordered list of raw lines; '' holds lines before the first section
   $sections = [ordered]@{ '' = [Collections.Generic.List[string]]::new() }
@@ -148,7 +152,33 @@ if ($conf.Contains('user')) {
     $next = 1 + (($user | Where-Object { $_ -match '^menu(\d+)=' } | ForEach-Object { [int]($_ -replace '^menu(\d+)=.*', '$1') }) | Measure-Object -Maximum).Maximum
     $user.Add("menu$next=Default (Total Commander icons)"); $user.Add("cmd$next=%COMMANDERKIT_ROOT%\CommanderKit.exe"); $user.Add("param$next=/skin default")
   }
-  $conf['user'] = $user
+
+  # Drop the entries of removed skins, then renumber: TC stops reading the menu at a gap
+  $items = [ordered]@{}
+  foreach ($line in $user) {
+    if ($line -match '^([a-z]+)(\d+)=(.*)$') {
+      if (-not $items.Contains($Matches[2])) { $items[$Matches[2]] = [Collections.Generic.List[string]]::new() }
+      $items[$Matches[2]].Add($line)
+    }
+  }
+  $renumbered = [Collections.Generic.List[string]]::new(); $n = 0
+  foreach ($idx in ($items.Keys | Sort-Object { [int]$_ })) {
+    if ($items[$idx] | Where-Object { $_ -match "(?i)^param\d+=/skin ($($removedSkins -join '|'))\s*$" }) { continue }
+    $n++
+    foreach ($line in $items[$idx]) { $renumbered.Add(($line -replace '^([a-z]+)\d+=', "`${1}$n=")) }
+  }
+  $conf['user'] = $renumbered
+}
+
+# The base configuration uses Total Commander's own icons and DEFAULT.BAR (what a release has)
+# when it pointed at a removed skin
+$skinRef = "(?i)\\skins\\($($removedSkins -join '|'))\\"
+if ($conf.Contains('Configuration')) {
+  $conf['Configuration'] = [Collections.Generic.List[string]]@($conf['Configuration'] | Where-Object { -not ($_ -match '^(IconLib|DriveLib)=' -and $_ -match $skinRef) })
+}
+if ($conf.Contains('Buttonbar')) {
+  $conf['Buttonbar'] = [Collections.Generic.List[string]]@($conf['Buttonbar'] | ForEach-Object {
+    if ($_ -match '^Buttonbar=' -and $_ -match $skinRef) { 'Buttonbar=%COMMANDERKIT_ROOT%\DEFAULT.BAR' } else { $_ } })
 }
 
 foreach ($name in $pluginSections) {
