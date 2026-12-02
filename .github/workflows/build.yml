@@ -1,6 +1,6 @@
 # Builds the launcher with Free Pascal and the public release zip on every push and pull
 # request. A tag vX.Y.Z also publishes a GitHub release with the zip attached; the tag must
-# match the launcher's FileVersion in src\TCPowerPack.rc (X.Y.Z.0).
+# match VERSION (set with scripts/set-version.ps1).
 name: Build
 
 on:
@@ -77,8 +77,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $tag = '${{ github.ref_name }}'
-          $exeVersion = (Get-Item build/Win32/Release/TCPowerPack.exe).VersionInfo.FileVersion
-          if ("$($tag.TrimStart('v')).0" -ne $exeVersion) {
-            throw "Tag $tag does not match the launcher version $exeVersion (src\TCPowerPack.rc)"
-          }
-          gh release create $tag '${{ steps.pack.outputs.zip }}' --title "TC PowerPack $($tag.TrimStart('v'))" --generate-notes
+          $version = (Get-Content VERSION -TotalCount 1).Trim()
+          if ($tag -ne "v$version") { throw "Tag $tag does not match VERSION ($version)" }
+          # Release notes: this version's section of CHANGELOG.md
+          $log = Get-Content CHANGELOG.md -Raw
+          $m = [regex]::Match($log, "(?ms)^## \[$([regex]::Escape($version))\][^\n]*\n(.*?)(?=^## \[|\z)")
+          $notes = if ($m.Success -and $m.Groups[1].Value.Trim()) { $m.Groups[1].Value.Trim() } else { "TC PowerPack $version" }
+          $notesFile = Join-Path $env:RUNNER_TEMP 'notes.md'
+          Set-Content $notesFile $notes -Encoding utf8
+          gh release create $tag '${{ steps.pack.outputs.zip }}' --title "TC PowerPack $version" --notes-file $notesFile

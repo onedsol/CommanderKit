@@ -50,4 +50,9 @@ try {
 } finally { Pop-Location }
 
 $exe = Join-Path $Out 'TCPowerPack.exe'
-'{0} ({1:N0} bytes, version {2})' -f $exe, (Get-Item $exe).Length, (Get-Item $exe).VersionInfo.FileVersion
+$version = (Get-Content (Join-Path $root 'VERSION') -TotalCount 1).Trim()
+$exeVersion = (Get-Item $exe).VersionInfo.FileVersion
+if ($exeVersion -ne "$version.0") {
+  throw "Launcher version $exeVersion does not match VERSION ($version). Run scripts\set-version.ps1 $version."
+}
+'{0} ({1:N0} bytes, version {2})' -f $exe, (Get-Item $exe).Length, $exeVersion

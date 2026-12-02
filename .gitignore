@@ -16,7 +16,6 @@ pack/plugins/*
 !pack/plugins/plugins.json
 pack/skins/
 pack/Tools/
-pack/powerpack_*.txt
 *.ini.new
 # Licence key: never commit
 wincmd.key

@@ -16,7 +16,7 @@ FILETYPE 0x1
       VALUE "InternalName", "TCPowerPack\0"
       VALUE "OriginalFilename", "TCPowerPack.exe\0"
       VALUE "ProductName", "TC PowerPack\0"
-      VALUE "ProductVersion", "1.0.0.0\0"
+      VALUE "ProductVersion", "1.0.0\0"
     }
   }
   BLOCK "VarFileInfo"

@@ -124,10 +124,12 @@ pack/         what goes next to Total Commander
   conf/       default configuration, with personal data removed
   plugins/    plugins.json (committed) and the plugin files (filled in by scripts, not committed)
   *.BAR       button bars
-scripts/      build-launcher, export-config, import-legacy, fetch-plugins, build-pack
+scripts/      build-launcher, export-config, import-legacy, fetch-plugins, build-pack, set-version
 totalcmd/     Total Commander itself: install or copy it here (not committed)
 docs/         plugins-64bit.md: status of every PowerPack plugin under 64-bit TC
 dist/         build output (not committed)
+VERSION       the pack's version (MAJOR.MINOR.PATCH)
+CHANGELOG.md  what changed in each version
 ```
 
 Only text files are committed: the launcher source, the configuration, the plugin manifest and
@@ -160,11 +162,32 @@ with `powershell -ExecutionPolicy Bypass -File scripts\<name>.ps1`.
        .\scripts\build-pack.ps1 -LicenseKey "C:\path\to\wincmd.key"     # your complete pack in dist\TC PowerPack
        .\scripts\build-pack.ps1 -Release                                # public zip in dist\
 
+   Every build writes `TCPowerPack.txt` into the pack: the pack, launcher and Total Commander
+   versions, every configured plugin with the version and 32/64-bit files actually present, and
+   this version's changelog. The user menu's *TC PowerPack Info* opens it. It replaces
+   `powerpack_en.txt` of PowerPack 1.6, which described the 2006 pack.
+
+## Versions
+
+The pack has one version, `MAJOR.MINOR.PATCH`, stored in `VERSION`. The launcher carries it as
+file version `MAJOR.MINOR.PATCH.0` and product version `MAJOR.MINOR.PATCH`, and the release zip
+is named after it. Change it only with:
+
+    .\scripts\set-version.ps1 1.0.1
+
+This updates `VERSION` and `src\TCPowerPack.rc`, and in `CHANGELOG.md` turns the notes under
+*Unreleased* into the `1.0.1` section with today's date. Write changes under *Unreleased* as you
+make them. `build-launcher.ps1`, `build-pack.ps1` and the GitHub workflow refuse to continue
+when the launcher and `VERSION` disagree.
+
+Plugin versions are not part of the pack version: `TCPowerPack.txt` reads them from the plugin
+files at build time.
+
 ## Releasing
 
 `build-pack.ps1 -Release` makes `dist\TCPowerPack-<version>.zip` with the launcher, the
-configuration, the button bars, the plugin manifest, `fetch-plugins.ps1`, a `README.txt` and
-an empty `totalcmd\` folder. It contains no Total Commander, no plugin files and no licence key,
+configuration, the button bars, the plugin manifest, `fetch-plugins.ps1`, `README.txt`,
+`TCPowerPack.txt` and an empty `totalcmd\` folder. It contains no Total Commander, no plugin files and no licence key,
 so it can be attached to a GitHub release. Whoever downloads it installs or copies Total
 Commander into `totalcmd\`, runs `scripts\fetch-plugins.ps1` and starts `TCPowerPack.exe`.
 
@@ -179,16 +202,15 @@ Never publish a pack built with `-LicenseKey`.
 - **Every push to `master` and every pull request:** the release zip is kept as a build
   artifact on the run's page under Actions.
 - **A version tag publishes a release:**
-  1. Set the new version in `src\TCPowerPack.rc` (`FILEVERSION`, `PRODUCTVERSION` and the
-     `FileVersion` and `ProductVersion` strings), for example `1.0.1.0`, and commit it.
+  1. `.\scripts\set-version.ps1 1.0.1`, rebuild the launcher, and commit.
   2. Tag and push:
 
          git tag v1.0.1
          git push origin v1.0.1
 
-  The workflow checks that the tag matches the launcher's version (`v1.0.1` ↔ `1.0.1.0`), then
-  creates the GitHub release `TC PowerPack 1.0.1` with `TCPowerPack-1.0.1.0.zip` attached and
-  notes generated from the commits.
+  The workflow checks that the tag matches `VERSION`, then creates the GitHub release
+  `TC PowerPack 1.0.1` with `TCPowerPack-1.0.1.zip` attached and the `1.0.1` section of
+  `CHANGELOG.md` as its notes.
 
 ## Plugins
 

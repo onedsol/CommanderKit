@@ -113,6 +113,14 @@ foreach ($name in @($conf.Keys)) {
 }
 $conf['DirMenu'] = [Collections.Generic.List[string]]$genericDirMenu
 
+# User menu: "TC PowerPack Info" shows this pack's own TCPowerPack.txt (made by build-pack.ps1)
+# instead of the 2006 powerpack_en.txt, and the home page is this project
+if ($conf.Contains('user')) {
+  $conf['user'] = [Collections.Generic.List[string]]@($conf['user'] | ForEach-Object {
+    $_ -replace '(?i)%(COMMANDER_PATH|TCPP_ROOT)%\\+powerpack_(en|pl)\.txt\b', '%TCPP_ROOT%\TCPowerPack.txt' `
+       -replace '(?i)^(cmd\d+=)https?://totalcmd\.pl/powerpack/?\s*$', '$1https://github.com/onedsol/TCPowerPack' })
+}
+
 foreach ($name in $pluginSections) {
   if (-not $conf.Contains($name)) { continue }
   if ($name -in $numberedSections) {

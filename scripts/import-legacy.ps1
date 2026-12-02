@@ -4,8 +4,7 @@
 
 .DESCRIPTION
   Every plugin listed in pack\conf\pp_conf.ini is copied, folder by folder, from the old pack into
-  pack\plugins. The skins, Notepad2 (the configured editor) and the PowerPack readme files are
-  copied too. Existing files are never overwritten, so plugins already updated by
+  pack\plugins. The skins and Notepad2 (the configured editor) are copied too. Existing files are never overwritten, so plugins already updated by
   fetch-plugins.ps1 stay updated whichever script runs first.
   Everything copied here is third-party software and is excluded from git (.gitignore).
 
@@ -45,7 +44,8 @@ foreach ($dir in $dirs) {
 # Skins (icon and bar libraries, skins.exe), the editor and the PowerPack readme files
 if (Test-Path (Join-Path $From 'skins')) { Copy-Missing (Join-Path $From 'skins') (Join-Path $To 'skins') }
 New-Item -ItemType Directory -Force (Join-Path $To 'Tools') | Out-Null
-foreach ($f in 'Tools\notepad2.exe', 'Tools\Notepad2.txt', 'powerpack_en.txt', 'powerpack_pl.txt') {
+# (the 2006 powerpack_*.txt are not copied: build-pack.ps1 writes the pack's own TCPowerPack.txt)
+foreach ($f in 'Tools\notepad2.exe', 'Tools\Notepad2.txt') {
   $src = Join-Path $From $f; $dst = Join-Path $To $f
   if ((Test-Path $src) -and -not (Test-Path $dst)) { Copy-Item $src $dst }
 }

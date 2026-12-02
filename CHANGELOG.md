@@ -1,0 +1,29 @@
+# Changelog
+
+All notable changes to TC PowerPack. The version is in `VERSION`; change it with
+`scripts\set-version.ps1`, which also moves the Unreleased notes under the new version.
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-02
+
+First release of the portable 32/64-bit pack, replacing TC PowerPack 1.6 (2006) by BuKoX.
+
+### Launcher
+- `TCPowerPack.exe` starts `TOTALCMD64.EXE` on 64-bit Windows (x64 and ARM64) and
+  `TOTALCMD.EXE` on 32-bit Windows; `/32`, `/64`, `Platform=` and `Exe=` override the choice.
+- Portable: no registry, nothing written outside the pack folder.
+- Total Commander lives in `totalcmd\`; the launcher sets `TCPP_ROOT` and keeps `wincmd.key`
+  in sync, so updating Total Commander means replacing that folder.
+- Builds with Free Pascal (about 50 KB) and Delphi.
+
+### Pack
+- Configuration cleaned of personal data; 31 obsolete or built-in plugins removed.
+- 14 plugins updated to current 32+64-bit versions from ghisler.com, among them Exif 2.8,
+  SFTP 3.10, xz 1.3, Imagine 2.3.0 and WebDAV 3.2. ExeFormat, Services2, RPM and CPIO are
+  RAR packages and need 7-Zip to install.
+- `TCPowerPack.txt` lists the versions of the pack, launcher, Total Commander and plugins.
+
+### Build
+- Scripts to export settings, fetch plugins and build the pack or a release zip.
+- GitHub Actions builds every push and publishes releases from version tags.

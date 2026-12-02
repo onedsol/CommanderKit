@@ -35,7 +35,92 @@ $Out = [IO.Path]::GetFullPath($Out); $Pack = [IO.Path]::GetFullPath($Pack)
 if ($Release -and $LicenseKey) { throw '-LicenseKey cannot be used with -Release: a public release must not contain your key.' }
 $needs = @("$Pack\conf\pp_conf.ini", $Launcher) + $(if (-not $Release) { "$TotalCmd\TOTALCMD64.EXE" })
 foreach ($need in $needs) { if (-not (Test-Path $need)) { throw "Missing: $need" } }
-$version = (Get-Item $Launcher).VersionInfo.FileVersion
+$root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$version = (Get-Content (Join-Path $root 'VERSION') -TotalCount 1).Trim()
+$launcherVersion = (Get-Item $Launcher).VersionInfo.FileVersion
+if ($launcherVersion -ne "$version.0") {
+  throw "Launcher version $launcherVersion does not match VERSION ($version). Rebuild the launcher."
+}
+
+# TCPowerPack.txt: versions of the pack, launcher, Total Commander and every configured plugin
+function Get-FileVersionText([string] $File) {
+  $vi = (Get-Item -LiteralPath $File).VersionInfo
+  $v = if ($vi.FileVersion) { $vi.FileVersion } else { $vi.ProductVersion }
+  if (-not $v) { return '' }
+  ($v -replace '\s*,\s*', '.' -replace '^(?i)version\s+', '').Trim()
+}
+
+function Write-PackInfo([string] $Dir, [bool] $IsRelease) {
+  $enc = [Text.Encoding]::GetEncoding(1252)
+  $manifest = (Get-Content "$Pack\plugins\plugins.json" -Raw | ConvertFrom-Json).plugins
+  $manifestVersion = @{}
+  foreach ($p in $manifest) {
+    $manifestVersion[$p.target.Replace('/', '\')] = $p.version
+    if ($p.nested) { foreach ($n in $p.nested.PSObject.Properties) { $manifestVersion["$($p.target.Replace('/', '\'))\$($n.Value)"] = $p.version } }
+  }
+
+  # Plugin entries: one row per plugin file, with the extensions or name it is registered for
+  $types = @{ PackerPlugins = 'WCX'; FileSystemPlugins = 'WFX'; ListerPlugins = 'WLX'; ContentPlugins = 'WDX' }
+  $rows = [ordered]@{}; $section = ''
+  foreach ($line in [IO.File]::ReadAllLines("$Dir\conf\pp_conf.ini", $enc)) {
+    if ($line -match '^\[(.+)\]') { $section = $Matches[1]; continue }
+    if (-not $types.ContainsKey($section)) { continue }
+    if ($line -notmatch '^([^=]+)=(?:\d+,)?(.*\.w(cx|lx|fx|dx))\s*$') { continue }
+    $key = $Matches[1]; $rel = ($Matches[2] -replace '(?i)%TCPP_ROOT%\\+', '' -replace '\\+', '\')
+    if (-not $rows.Contains($rel)) { $rows[$rel] = [pscustomobject]@{ Type = $types[$section]; Path = $rel; Keys = @() } }
+    if ($section -in 'PackerPlugins', 'FileSystemPlugins') { $rows[$rel].Keys += $key }
+  }
+  $table = foreach ($r in $rows.Values) {
+    $f32 = Join-Path $Dir $r.Path; $f64 = "${f32}64"
+    $has32 = Test-Path -LiteralPath $f32; $has64 = Test-Path -LiteralPath $f64
+    $folder = Split-Path $r.Path
+    $v = if ($has64) { Get-FileVersionText $f64 } elseif ($has32) { Get-FileVersionText $f32 } else { '' }
+    # The manifest's version only for plugins not in this build: an installed file may be
+    # an older one the manifest has not replaced (a RAR package without 7-Zip)
+    if (-not $has32 -and -not $has64 -and $manifestVersion.ContainsKey($folder)) { $v = $manifestVersion[$folder] }
+    $state = if ($has32 -or $has64) { (@($(if ($has32) { '32' }), $(if ($has64) { '64' })) | Where-Object { $_ }) -join '+' }
+             elseif ($manifestVersion.ContainsKey($folder)) { 'fetch' } else { '-' }
+    $for = ($r.Keys | Sort-Object -Unique) -join ' '
+    [pscustomobject]@{ Type = $r.Type; Plugin = [IO.Path]::GetFileNameWithoutExtension($r.Path); Version = $(if ($v) { $v } else { '?' }); Bits = $state; For = $for }
+  }
+
+  $tc = foreach ($exe in 'TOTALCMD64.EXE', 'TOTALCMD.EXE') {
+    $f = Join-Path $Dir "totalcmd\$exe"
+    if (Test-Path $f) { '{0} {1}' -f $exe, (Get-FileVersionText $f) }
+  }
+  $log = Get-Content (Join-Path $root 'CHANGELOG.md') -Raw
+  $m = [regex]::Match($log, "(?ms)^## \[$([regex]::Escape($version))\][^\n]*\n(.*?)(?=^## \[|\z)")
+
+  $out = [Collections.Generic.List[string]]::new()
+  $out.Add("TC PowerPack $version")
+  $out.Add('=' * (13 + $version.Length))
+  $out.Add('')
+  $out.Add("Built:            $(Get-Date -Format 'yyyy-MM-dd')")
+  $out.Add("Launcher:         TCPowerPack.exe $launcherVersion")
+  $out.Add('Total Commander:  ' + $(if ($tc) { $tc -join ', ' } else { 'not included - install it into the totalcmd folder (https://www.ghisler.com)' }))
+  $out.Add('Plugins:          ' + $(if ($IsRelease) {
+      "$(@($table).Count) configured, $(@($table | Where-Object { $_.Bits -eq 'fetch' }).Count) downloaded by scripts\fetch-plugins.ps1"
+    } else {
+      "$(@($table).Count) configured, $(@($table | Where-Object { $_.Bits -match '64' }).Count) with a 64-bit version"
+    }))
+  $out.Add('')
+  $out.Add('Project, source and licence (MIT): https://github.com/onedsol/TCPowerPack')
+  $out.Add('Based on TC PowerPack 1.6 (2006) by Adam Bukowinski [BuKoX], http://totalcmd.pl')
+  $out.Add('Total Commander is shareware by Christian Ghisler. Plugins belong to their authors.')
+  $out.Add('')
+  $out.Add('Plugins')
+  $out.Add('-------')
+  $out.Add('Bits: 32+64 = both versions present, 32 = only 32-bit (start with TCPowerPack.exe /32),')
+  $out.Add('      fetch = downloaded by scripts\fetch-plugins.ps1, - = not included in this build.')
+  $out.Add('')
+  $out.AddRange([string[]](($table | Sort-Object Type, Plugin | Format-Table Type, Plugin, Version, Bits, For -AutoSize | Out-String -Width 200).Trim() -split "`r?`n" | ForEach-Object { $_.TrimEnd() }))
+  if ($m.Success) {
+    # Changelog section as plain text: headings without "###", no Markdown backticks
+    $out.Add(''); $out.Add("Changes in $version"); $out.Add('-' * (11 + $version.Length))
+    $out.AddRange([string[]]($m.Groups[1].Value.Trim() -split "`r?`n" | ForEach-Object { ($_ -replace '^###\s+(.+)$', '$1:') -replace '`', '' }))
+  }
+  [IO.File]::WriteAllText((Join-Path $Dir 'TCPowerPack.txt'), (($out -join "`r`n") + "`r`n"), $enc)
+}
 
 $dest = Join-Path $Out $(if ($Release) { "TCPowerPack-$version" } else { 'TC PowerPack' })
 # Refuse to replace a pack that is in use: deleting it half-way would leave it broken
@@ -84,6 +169,7 @@ Total Commander is shareware by Christian Ghisler. Plugins belong to their autho
   if ($LicenseKey) { Copy-Item $LicenseKey (Join-Path $dest 'wincmd.key') }
 }
 Copy-Item $Launcher $dest
+Write-PackInfo $dest $Release.IsPresent
 
 $files = Get-ChildItem $dest -Recurse -File
 '{0} files, {1:N1} MB in {2}' -f $files.Count, (($files | Measure-Object Length -Sum).Sum / 1MB), $dest
