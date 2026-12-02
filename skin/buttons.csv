@@ -1,0 +1,19 @@
+command,icon,folder
+cm_Rereadsource,arrow_clockwise,Arrow Clockwise
+cm_srcshort,list,List
+cm_srclong,table,Table
+cm_SrcThumbs,image_multiple,Image Multiple
+cm_SwitchSeparateTree,panel_left,Panel Left
+cm_DirBranch,branch,Branch
+cm_ExchangeSelection,arrow_swap,Arrow Swap
+cm_GotoPreviousDir,arrow_left,Arrow Left
+cm_GotoNextDir,arrow_right,Arrow Right
+cm_PackFiles,folder_zip,Folder Zip
+cm_UnpackFiles,folder_open,Folder Open
+cm_FtpConnect,plug_connected,Plug Connected
+cm_FtpNew,globe_add,Globe Add
+cm_SearchFor,search,Search
+cm_MultiRenameFiles,rename,Rename
+cm_FileSync,arrow_sync,Arrow Sync
+cm_CopyFullNamesToClip,copy,Copy
+notepad.exe,notepad,Notepad

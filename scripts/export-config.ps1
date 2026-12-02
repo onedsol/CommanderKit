@@ -51,6 +51,10 @@ $removedPlugins = @(
   'checksum.wcx', 'bzip2dll.wcx', '7zip.wcx', 'filesys.wdx',
   'UnInstTC.wfx', 'wmdmplug.wfx', 'plugin_sftp.wfx'
 )
+# Plugins replaced by a 64-bit successor in another folder (file name -> new path)
+$replacedPlugins = @{
+  'Services.wfx' = '%COMMANDERKIT_ROOT%\plugins\wfx\services2\Services2.wfx'
+}
 $pluginSections = 'PackerPlugins', 'FileSystemPlugins', 'ListerPlugins', 'ContentPlugins'
 $numberedSections = 'ListerPlugins', 'ContentPlugins'
 
@@ -68,6 +72,14 @@ $projectUrl = 'https://github.com/onedsol/CommanderKit'
 # TC PowerPack skins whose icon libraries are 16-bit (NE) files that 64-bit Total Commander
 # cannot load; tcpck (32-bit PE) works and stays
 $removedSkins = 'smooth', 'futurist', 'wincmd'
+
+# The Skins submenu (skin, label) and the skin the base configuration uses
+$menuSkins = @(
+  , @('commanderkit', 'CommanderKit')
+  , @('tcpck', 'tcpck (icons by samlab.ws)')
+  , @('default', 'Default (Total Commander icons)')
+)
+$baseSkin = 'commanderkit'
 
 function Read-Ini([string] $Path) {
   # Ordered list of sections, each an ordered list of raw lines; '' holds lines before the first section
@@ -138,48 +150,41 @@ if ($conf.Contains('user')) {
        -replace '(?i)^(menu\d+=)TC PowerPack HomePage\s*$', '$1CommanderKit home page' `
        -replace '(?i)^(menu\d+=)TC PowerPack Info\s*$', '$1CommanderKit info' })
 
-  # Skins: TC PowerPack's skins.exe ("cmdN=...\skins\skins.exe smooth 0") becomes the launcher's
-  # /skin switch, and a "Default" entry returns to Total Commander's own icons
-  $user = [Collections.Generic.List[string]]::new(); $hasSkins = $false
+  # Menu items, each a list of key lines without their number ("menu=", "cmd=", "param=")
+  $items = [Collections.Generic.List[object]]::new(); $byIndex = [ordered]@{}
   foreach ($line in $conf['user']) {
-    if ($line -match '(?i)^cmd(\d+)=\S*\\skins\\skins\.exe\s+(\S+)') {
-      $user.Add("cmd$($Matches[1])=%COMMANDERKIT_ROOT%\CommanderKit.exe"); $user.Add("param$($Matches[1])=/skin $($Matches[2])"); $hasSkins = $true
-    } elseif ($line -match '(?i)^cmd(\d+)=%COMMANDERKIT_ROOT%\\CommanderKit\.exe\s*$') {
-      $user.Add($line); $hasSkins = $true
-    } else { $user.Add($line) }
-  }
-  if ($hasSkins -and -not ($user -match '(?i)^param\d+=/skin default\s*$')) {
-    $next = 1 + (($user | Where-Object { $_ -match '^menu(\d+)=' } | ForEach-Object { [int]($_ -replace '^menu(\d+)=.*', '$1') }) | Measure-Object -Maximum).Maximum
-    $user.Add("menu$next=Default (Total Commander icons)"); $user.Add("cmd$next=%COMMANDERKIT_ROOT%\CommanderKit.exe"); $user.Add("param$next=/skin default")
-  }
-
-  # Drop the entries of removed skins, then renumber: TC stops reading the menu at a gap
-  $items = [ordered]@{}
-  foreach ($line in $user) {
     if ($line -match '^([a-z]+)(\d+)=(.*)$') {
-      if (-not $items.Contains($Matches[2])) { $items[$Matches[2]] = [Collections.Generic.List[string]]::new() }
-      $items[$Matches[2]].Add($line)
+      if (-not $byIndex.Contains($Matches[2])) { $byIndex[$Matches[2]] = [Collections.Generic.List[string]]::new() }
+      $byIndex[$Matches[2]].Add("$($Matches[1])=$($Matches[3])")
     }
   }
-  $renumbered = [Collections.Generic.List[string]]::new(); $n = 0
-  foreach ($idx in ($items.Keys | Sort-Object { [int]$_ })) {
-    if ($items[$idx] | Where-Object { $_ -match "(?i)^param\d+=/skin ($($removedSkins -join '|'))\s*$" }) { continue }
-    $n++
-    foreach ($line in $items[$idx]) { $renumbered.Add(($line -replace '^([a-z]+)\d+=', "`${1}$n=")) }
+  foreach ($idx in ($byIndex.Keys | Sort-Object { [int]$_ })) { $items.Add($byIndex[$idx]) }
+
+  # Skins submenu: always CommanderKit, tcpck and Default, using the launcher's /skin switch
+  # (TC PowerPack's skins.exe entries and removed skins go). build-pack.ps1 drops entries for
+  # skins a pack does not contain.
+  $isSkinItem = { param($it) [bool]($it | Where-Object { $_ -match '(?i)^cmd=\S*\\skins\\skins\.exe\b' -or $_ -match '(?i)^param=/skin\s' }) }
+  $kept = [Collections.Generic.List[object]]::new()
+  foreach ($it in $items) { if (-not (& $isSkinItem $it)) { $kept.Add($it) } }
+  $header = -1; for ($i = 0; $i -lt $kept.Count; $i++) { if ($kept[$i] -match '(?i)^menu=-Skins\s*$') { $header = $i } }
+  if ($header -lt 0) { $kept.Add([Collections.Generic.List[string]]@('menu=-')); $kept.Add([Collections.Generic.List[string]]@('menu=-Skins')); $header = $kept.Count - 1 }
+  $skinItems = foreach ($s in $menuSkins) {
+    , [Collections.Generic.List[string]]@("menu=$($s[1])", 'cmd=%COMMANDERKIT_ROOT%\CommanderKit.exe', "param=/skin $($s[0])")
   }
+  $kept.InsertRange($header + 1, [object[]]$skinItems)
+
+  # Renumber from 1: Total Commander stops reading the menu at a gap
+  $renumbered = [Collections.Generic.List[string]]::new(); $n = 0
+  foreach ($it in $kept) { $n++; foreach ($line in $it) { $renumbered.Add(($line -replace '^([a-z]+)=', "`${1}$n=")) } }
   $conf['user'] = $renumbered
 }
 
-# The base configuration uses Total Commander's own icons and DEFAULT.BAR (what a release has)
-# when it pointed at a removed skin
-$skinRef = "(?i)\\skins\\($($removedSkins -join '|'))\\"
-if ($conf.Contains('Configuration')) {
-  $conf['Configuration'] = [Collections.Generic.List[string]]@($conf['Configuration'] | Where-Object { -not ($_ -match '^(IconLib|DriveLib)=' -and $_ -match $skinRef) })
-}
-if ($conf.Contains('Buttonbar')) {
-  $conf['Buttonbar'] = [Collections.Generic.List[string]]@($conf['Buttonbar'] | ForEach-Object {
-    if ($_ -match '^Buttonbar=' -and $_ -match $skinRef) { 'Buttonbar=%COMMANDERKIT_ROOT%\DEFAULT.BAR' } else { $_ } })
-}
+# The base look is the CommanderKit skin: its button bar, Total Commander's own file and drive
+# icons and the system colours (what a release has)
+$conf['Configuration'] = [Collections.Generic.List[string]]@($conf['Configuration'] | Where-Object { $_ -notmatch '^(IconLib|DriveLib)=' })
+if (-not $conf.Contains('Buttonbar')) { $conf['Buttonbar'] = [Collections.Generic.List[string]]::new() }
+$conf['Buttonbar'] = [Collections.Generic.List[string]]@(@($conf['Buttonbar'] | Where-Object { $_ -notmatch '^Buttonbar=' }) +
+  "Buttonbar=%COMMANDERKIT_ROOT%\skins\$baseSkin\$baseSkin.bar")
 
 foreach ($name in $pluginSections) {
   if (-not $conf.Contains($name)) { continue }
@@ -205,6 +210,9 @@ foreach ($name in $pluginSections) {
     foreach ($line in $conf[$name]) {
       $file = Get-PluginFile $line
       if ($file -and $file -in $removedPlugins) { $report.Add("removed $name $file"); continue }
+      if ($file -and $replacedPlugins.ContainsKey($file)) {
+        $line = ($line -replace '=.*$', '=') + $replacedPlugins[$file]; $report.Add("replaced $name $file")
+      }
       $keep.Add($line)
     }
     $conf[$name] = $keep

@@ -5,6 +5,17 @@ All notable changes to CommanderKit. The version is in `VERSION`; change it with
 
 ## [Unreleased]
 
+### Added
+- The commanderkit skin, now the default look: the toolbar with Microsoft's Fluent UI System
+  Icons (MIT) in CommanderKit teal, built by `scripts\make-skin.ps1` from `skin\`. It ships
+  in releases.
+- ExeFormat, Services2, RPM 1.7 and CPIO 1.6 installed as 32+64-bit plugins (their RAR
+  packages need 7-Zip); Services2 replaces the 32-bit Services plugin.
+
+### Changed
+- The Skins menu is CommanderKit, tcpck and Default; a pack leaves out skins it does not
+  contain (releases have no tcpck).
+
 ## [1.1.0] - 2026-12-02
 
 ### Added

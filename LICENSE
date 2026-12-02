@@ -24,10 +24,14 @@ SOFTWARE.
 
 Third-party material not covered by the license above:
 
-The skins (icon libraries and button bars) and the plugins are not part of
-this repository: the scripts copy or download them into a local pack. The
-skins come from TC PowerPack 1.6 by Adam Bukowinski [BuKoX] (http://totalcmd.pl)
-and remain the work of their authors.
+The toolbar icons of the commanderkit skin (skin/fluent and pack/skins/commanderkit)
+are derived from Fluent UI System Icons, Copyright (c) 2020 Microsoft Corporation,
+MIT License: see skin/fluent/LICENSE.
+
+Other skins (icon libraries and button bars) and the plugins are not part of
+this repository: the scripts copy or download them into a local pack. The tcpck
+skin comes from TC PowerPack 1.6 by Adam Bukowinski [BuKoX] (http://totalcmd.pl),
+with file icons by samlab.ws, and remains the work of its authors.
 
 Total Commander is shareware by Christian Ghisler (https://www.ghisler.com)
 and is not part of this repository.

@@ -42,6 +42,33 @@ if ($launcherVersion -ne "$version.0") {
   throw "Launcher version $launcherVersion does not match VERSION ($version). Rebuild the launcher."
 }
 
+# Drops Skins-menu entries ("param=/skin <name>") whose skin folder this pack does not contain,
+# such as tcpck in a release, and renumbers the menu (Total Commander stops at a gap)
+function Remove-MissingSkins([string] $Dir) {
+  $enc = [Text.Encoding]::GetEncoding(1252); $ini = "$Dir\conf\wincmd.ini"
+  $lines = [IO.File]::ReadAllLines($ini, $enc)
+  $start = [Array]::FindIndex($lines, [Predicate[string]] { param($l) $l -match '^\[user\]\s*$' })
+  if ($start -lt 0) { return }
+  $end = $start + 1; while ($end -lt $lines.Count -and $lines[$end] -notmatch '^\[') { $end++ }
+  $items = [ordered]@{}
+  foreach ($l in $lines[($start + 1)..($end - 1)]) {
+    if ($l -match '^([a-z]+)(\d+)=(.*)$') {
+      if (-not $items.Contains($Matches[2])) { $items[$Matches[2]] = [Collections.Generic.List[string]]::new() }
+      $items[$Matches[2]].Add("$($Matches[1])=$($Matches[3])")
+    }
+  }
+  $user = [Collections.Generic.List[string]]::new(); $n = 0; $dropped = @()
+  foreach ($idx in ($items.Keys | Sort-Object { [int]$_ })) {
+    $skin = $items[$idx] | Where-Object { $_ -match '(?i)^param=/skin\s+(\S+)' } | ForEach-Object { $Matches[1] }
+    if ($skin -and $skin -ne 'default' -and -not (Test-Path "$Dir\skins\$skin")) { $dropped += $skin; continue }
+    $n++; foreach ($l in $items[$idx]) { $user.Add(($l -replace '^([a-z]+)=', "`${1}$n=")) }
+  }
+  if (-not $dropped) { return }
+  $out = @($lines[0..$start]) + $user + '' + @(if ($end -lt $lines.Count) { $lines[$end..($lines.Count - 1)] })
+  [IO.File]::WriteAllText($ini, (($out -join "`r`n") + "`r`n"), $enc)
+  "Skins menu: left out $($dropped -join ', ') (not in this pack)"
+}
+
 # CommanderKit.txt: versions of the pack, launcher, Total Commander and every configured plugin
 function Get-FileVersionText([string] $File) {
   $vi = (Get-Item -LiteralPath $File).VersionInfo
@@ -143,6 +170,8 @@ if ($Release) {
   Copy-Tree "$Pack\conf" "$dest\conf" @()
   Copy-Tree $Pack $dest @('*.BAR', 'CommanderKit.ini.sample')
   Copy-Tree "$Pack\plugins" "$dest\plugins" @('plugins.json')
+  # CommanderKit's own skin (MIT-licensed icons); third-party skins stay out of releases
+  Copy-Tree "$Pack\skins\commanderkit" "$dest\skins\commanderkit" @('/E')
   Copy-Tree $PSScriptRoot "$dest\scripts" @('fetch-plugins.ps1')
   New-Item -ItemType Directory -Force "$dest\totalcmd" | Out-Null
   "Install or copy Total Commander here (TOTALCMD64.EXE, TOTALCMD.EXE and their files).`r`n" |
@@ -169,6 +198,7 @@ Total Commander is shareware by Christian Ghisler. Plugins belong to their autho
   if ($LicenseKey) { Copy-Item $LicenseKey (Join-Path $dest 'wincmd.key') }
 }
 Copy-Item $Launcher $dest
+Remove-MissingSkins $dest
 Write-PackInfo $dest $Release.IsPresent
 
 $files = Get-ChildItem $dest -Recurse -File

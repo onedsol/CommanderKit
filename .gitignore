@@ -14,7 +14,8 @@ downloads/
 # Third-party files filled in by scripts/import-legacy.ps1 and fetch-plugins.ps1
 pack/plugins/*
 !pack/plugins/plugins.json
-pack/skins/
+pack/skins/*
+!pack/skins/commanderkit/
 pack/Tools/
 *.ini.new
 # Licence key: never commit
