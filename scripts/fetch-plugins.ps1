@@ -155,13 +155,21 @@ $results = foreach ($p in $manifest.plugins) {
 
   $dest = Join-Path $To ($p.target -replace '/', '\')
   if ($p.nested) {
-    $done = @()
+    # Archives inside the package: "inner.zip": "<subfolder of target>" ("." = the target itself).
+    # Unpack them all and check for the expected file before anything is replaced.
+    $parts = @(); $ok = $true
     foreach ($inner in $p.nested.PSObject.Properties) {
-      $innerWork = Join-Path $work ([IO.Path]::GetFileNameWithoutExtension($inner.Name))
-      if (Expand-Any (Join-Path $work $inner.Name) $innerWork) { $null = Install-Files $innerWork (Join-Path $dest $inner.Value); $done += $inner.Value }
+      $innerWork = Join-Path $work ('_' + [IO.Path]::GetFileNameWithoutExtension($inner.Name))
+      if (Expand-Any (Join-Path $work $inner.Name) $innerWork) { $parts += , @($innerWork, (Join-Path $dest $inner.Value)) } else { $ok = $false }
     }
-    $result = if ($done.Count -eq @($p.nested.PSObject.Properties).Count) { 'installed' } else { 'RAR inside: install 7-Zip, or open it in Total Commander to install' }
-    [pscustomobject]@{ Plugin = $p.name; Result = $result }
+    if (-not $ok) {
+      [pscustomobject]@{ Plugin = $p.name; Result = 'RAR inside: install 7-Zip, or open it in Total Commander to install' }
+    } elseif ($p.expect -and -not ($parts | Where-Object { Get-ChildItem $_[0] -Recurse -Filter $p.expect })) {
+      [pscustomobject]@{ Plugin = $p.name; Result = "package has no $($p.expect); old plugin kept" }
+    } else {
+      $n = 0; foreach ($part in $parts) { $n += Install-Files $part[0] ([IO.Path]::GetFullPath($part[1])) }
+      [pscustomobject]@{ Plugin = $p.name; Result = "installed ($n files)" }
+    }
   } else {
     $rootDir = Get-PackageRoot $work $p.expect
     if (-not $rootDir) {
