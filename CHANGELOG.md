@@ -13,6 +13,7 @@ All notable changes to CommanderKit. The version is in `VERSION`; change it with
   packages need 7-Zip); Services2 replaces the 32-bit Services plugin.
 
 ### Changed
+- The base configuration shows the button bar.
 - The Skins menu is CommanderKit, tcpck and Default; a pack leaves out skins it does not
   contain (releases have no tcpck).
 
