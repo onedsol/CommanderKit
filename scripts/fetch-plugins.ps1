@@ -59,7 +59,14 @@ function Expand-Any([string] $Archive, [string] $Dest) {
   # Returns $false when the archive type cannot be unpacked here
   New-Item -ItemType Directory -Force $Dest | Out-Null
   $type = Get-ArchiveType $Archive
-  if ($type -eq 'zip') { [IO.Compression.ZipFile]::ExtractToDirectory($Archive, $Dest); return $true }
+  if ($type -eq 'zip') {
+    try { [IO.Compression.ZipFile]::ExtractToDirectory($Archive, $Dest); return $true }
+    catch {
+      # .NET only reads "deflate" zips; some packages use other methods, which 7-Zip reads
+      if (-not $sevenZip) { throw }
+      Remove-Item $Dest -Recurse -Force; New-Item -ItemType Directory -Force $Dest | Out-Null
+    }
+  }
   if ($type -eq 'unknown' -or -not $sevenZip) { return $false }
   & $sevenZip x "-o$Dest" -y $Archive | Out-Null
   if ($LASTEXITCODE -ne 0) { throw "7-Zip failed ($LASTEXITCODE): $Archive" }
@@ -101,8 +108,16 @@ function Get-PackageRoot([string] $Work, [string] $Expect) {
   $hit.DirectoryName
 }
 
+function Save-Manifest {
+  $json = $manifest | ConvertTo-Json -Depth 6
+  [IO.File]::WriteAllText($manifestPath, ($json -replace "`r?`n", "`r`n"), (New-Object Text.UTF8Encoding $false))
+}
+
+Remove-Item (Join-Path $Cache 'work') -Recurse -Force -EA 0
 $pinned = 0
 $results = foreach ($p in $manifest.plugins) {
+ # One failing package (download, unpacking) is reported and the others still run
+ try {
   $file = Join-Path $Cache (Get-CacheName $p)
 
   if (-not $p.sha256) {
@@ -117,6 +132,7 @@ $results = foreach ($p in $manifest.plugins) {
     $p.sha256 = (Get-FileHash $file -Algorithm SHA256).Hash.ToLower()
     $p.size = (Get-Item $file).Length
     $pinned++
+    Save-Manifest   # straight away, so an interrupted run keeps what it pinned
   }
 
   if (-not (Test-Path $file) -or (Get-FileHash $file -Algorithm SHA256).Hash -ne $p.sha256.ToUpper()) {
@@ -156,13 +172,12 @@ $results = foreach ($p in $manifest.plugins) {
     }
   }
   Remove-Item $work -Recurse -Force
+ } catch {
+  [pscustomobject]@{ Plugin = $p.name; Result = "FAILED: $($_.Exception.Message)" }
+ }
 }
 Remove-Item (Join-Path $Cache 'work') -Recurse -Force -EA 0
 
-if ($pinned) {
-  $json = $manifest | ConvertTo-Json -Depth 6
-  [IO.File]::WriteAllText($manifestPath, ($json -replace "`r?`n", "`r`n"), (New-Object Text.UTF8Encoding $false))
-  "Pinned $pinned package(s) in plugins.json: review and commit it."
-}
+if ($pinned) { "Pinned $pinned package(s) in plugins.json: review and commit it." }
 $results | Format-Table -AutoSize
 if (Get-ChildItem $To -Recurse -Filter *.ini.new) { 'Settings files kept; new defaults saved as *.ini.new:'; Get-ChildItem $To -Recurse -Filter *.ini.new | ForEach-Object { '  ' + $_.FullName.Substring($To.Length + 1) } }

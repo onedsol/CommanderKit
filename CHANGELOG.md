@@ -16,7 +16,11 @@ All notable changes to CommanderKit. The version is in `VERSION`; change it with
 
 ### Changed
 - `fetch-plugins.ps1` recognises zip, RAR and 7z packages by their contents and keeps the old
-  plugin when a package lacks the expected file.
+  plugin when a package lacks the expected file. Zips that .NET cannot read (other compression
+  methods) are unpacked with 7-Zip; a failing package no longer stops the run, and each pin is
+  saved at once.
+- `build-pack.ps1` cleans `dist\` first: earlier releases for `-Release`, the earlier complete
+  pack otherwise, and output from before the rename.
 - The toolbar's "copy names to clipboard" button uses the clipboard icon; "copy" is the
   vertical bar's Copy button (document_copy).
 

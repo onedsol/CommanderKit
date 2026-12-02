@@ -150,12 +150,23 @@ function Write-PackInfo([string] $Dir, [bool] $IsRelease) {
 }
 
 $dest = Join-Path $Out $(if ($Release) { "CommanderKit-$version" } else { 'CommanderKit' })
-# Refuse to replace a pack that is in use: deleting it half-way would leave it broken
-$running = Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith("$dest\", 'OrdinalIgnoreCase') }
+
+# Clean: remove earlier output of the same kind (all release folders and zips for -Release,
+# the complete pack and its zip otherwise) and output from before the rename to CommanderKit.
+# The other kind is kept, so the complete pack and a release can be built one after the other.
+New-Item -ItemType Directory -Force $Out | Out-Null
+$stale = @(Get-ChildItem $Out -Force | Where-Object {
+    $_.Name -like 'TC PowerPack*' -or $_.Name -like 'TCPowerPack-*' -or
+    $(if ($Release) { $_.Name -like 'CommanderKit-*' } else { $_.Name -in 'CommanderKit', 'CommanderKit.zip' })
+  })
+# Refuse to delete a pack that is in use: removing it half-way would leave it broken
+$running = Get-CimInstance Win32_Process | Where-Object { $p = $_.ExecutablePath
+  $p -and ($stale | Where-Object { $_.PSIsContainer -and $p.StartsWith("$($_.FullName)\", 'OrdinalIgnoreCase') }) }
 if ($running) {
-  throw "Close these programs running from ${dest} first: $(($running | ForEach-Object Name | Sort-Object -Unique) -join ', ')"
+  throw "Close these programs running from $Out first: $(($running | ForEach-Object Name | Sort-Object -Unique) -join ', ')"
 }
-if (Test-Path $dest) { Remove-Item $dest -Recurse -Force }
+foreach ($item in $stale) { Remove-Item $item.FullName -Recurse -Force }
+if ($stale) { "Cleaned: $(($stale | ForEach-Object Name) -join ', ')" }
 New-Item -ItemType Directory -Force $dest | Out-Null
 
 function Copy-Tree([string] $Source, [string] $Target, [string[]] $Options) {
