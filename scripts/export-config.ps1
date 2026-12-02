@@ -50,8 +50,31 @@ $removedPlugins = @(
   'dbx.wcx', 'dsp.wcx', 'Ppmd.wcx',
   'checksum.wcx', 'bzip2dll.wcx', '7zip.wcx', 'filesys.wdx',
   'UnInstTC.wfx', 'wmdmplug.wfx', 'plugin_sftp.wfx',
-  'AceHelper.wfx', 'ex2fs.wfx'   # covered by PROC (task manager) and DiskInternals Reader
+  'AceHelper.wfx', 'ex2fs.wfx',  # covered by PROC (task manager) and DiskInternals Reader
+  # 32-bit only, and covered elsewhere: AmpView by mMedia, xBaseView by DBFViewer (DBF), NFO
+  # files by Lister's DOS character set (key S), Device Manager by devmgmt.msc, Shared files by
+  # fsmgmt.msc; calendar: little use
+  'AmpView.wlx', 'nfoviewer.wlx', 'xBaseView.wlx', 'DevMan.wfx', 'netmon.wfx', 'calendar.wfx'
 )
+# Custom column fields of replaced content plugins (media.wdx and images.wdx -> MediaInfo, see
+# plugins.json) -> the successor's fields, and header renames for a column set that used them
+# (images.Misc said progressive/interlaced; Windows' bit depth, via ShellDetails, replaces it)
+$columnFields = [ordered]@{
+  '[=media.duration (time).h:m:s]' = '[=mediainfo.duration]'
+  '[=media.bitrate]' = '[=mediainfo.overall bitrate.kbps]'
+  '[=media.audio channels]' = '[=mediainfo.audio channels]'
+  '[=media.audio compressor (popular)][=media.video compressor (popular)]' = '[=mediainfo.video format.name] [=mediainfo.audio format.name]'
+  '[=images.Compression]' = '[=mediainfo.general format]'
+  '[=images.Width]' = '[=mediainfo.width]'
+  '[=images.Height]' = '[=mediainfo.height]'
+  '[=images.Misc]' = '[=shelldetails.Bit depth]'   # MediaInfo's depth is empty for images
+}
+$columnHeaders = @{ 'images' = @{ 'Compress' = 'Format'; 'Other' = 'Depth' } }
+# File types added to a plugin's detect string, beyond those of the plugins it replaces (the
+# 2006 ones predate MP4, MKV and WebP)
+$extraDetect = @{
+  'mediainfo.wdx' = 'EXT="MP4" | EXT="M4V" | EXT="MKV" | EXT="WEBM" | EXT="FLV" | EXT="TS" | EXT="M2TS" | EXT="OPUS" | EXT="WEBP"'
+}
 # Plugins replaced by a 64-bit successor in another folder (old file name -> new path): Services2,
 # and every plugins.json entry with "replaces" (its "file" in its "target" folder)
 $replacedPlugins = @{
@@ -234,6 +257,10 @@ foreach ($name in $pluginSections) {
       if ($detect) { $e.Detects.Add($detect) }
       $entries.Add($e); $byPath[$path] = $e
     }
+    foreach ($e in $entries) {
+      $extra = $extraDetect[(Split-Path $e.Path -Leaf)]
+      if ($extra -and $e.Detects.Count -and -not $e.NoDetect) { $e.Detects.Add($extra); $e.Merged = $true }
+    }
     $kept = [Collections.Generic.List[string]]::new(); $n = 0
     foreach ($e in $entries) {
       $kept.Add("$n=$($e.Path)")
@@ -267,6 +294,26 @@ foreach ($name in $pluginSections) {
       $keep.Add($line)
     }
     $conf[$name] = $keep
+  }
+}
+# Custom columns: fields of replaced plugins become their successor's fields (a field of a removed
+# or replaced plugin left unmapped would show nothing, so it stops the export)
+if ($conf.Contains('CustomFields')) {
+  $cf = $conf['CustomFields']; $renameSets = @{}
+  for ($i = 0; $i -lt $cf.Count; $i++) {
+    if ($cf[$i] -notmatch '^Contents(\d+)=') { continue }
+    $set = $Matches[1]; $line = $cf[$i]
+    foreach ($plugin in $columnHeaders.Keys) { if ($line -match "\[=$plugin\.") { $renameSets[$set] = $columnHeaders[$plugin] } }
+    foreach ($k in $columnFields.Keys) { $line = $line.Replace($k, $columnFields[$k]) }
+    $left = @([regex]::Matches($line, '\[=(\w+)\.') | Where-Object { "$($_.Groups[1].Value).wdx" -in $removedPlugins -or $replacedPlugins.ContainsKey("$($_.Groups[1].Value).wdx") })
+    if ($left) { throw "Custom column set $set still uses a removed plugin: $line" }
+    if ($line -ne $cf[$i]) { $cf[$i] = $line; $report.Add("converted CustomFields Contents$set") }
+  }
+  for ($i = 0; $i -lt $cf.Count; $i++) {
+    if ($cf[$i] -match '^Headers(\d+)=(.*)$' -and $renameSets.Contains($Matches[1])) {
+      $map = $renameSets[$Matches[1]]
+      $cf[$i] = "Headers$($Matches[1])=" + (($Matches[2] -split '\\n' | ForEach-Object { if ($map.Contains($_)) { $map[$_] } else { $_ } }) -join '\n')
+    }
   }
 }
 Write-Ini $conf (Join-Path $To 'conf\wincmd.ini')

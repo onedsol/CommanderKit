@@ -534,7 +534,9 @@
                         "source":  "totalcmd.net",
                         "type":  "wdx",
                         "replaces":  [
-                                         "AudioInfo.wdx"
+                                         "AudioInfo.wdx",
+                                         "media.wdx",
+                                         "images.wdx"
                                      ],
                         "file":  "mediainfo.wdx"
                     },
@@ -702,6 +704,66 @@
                                          "WCReg.wcx"
                                      ],
                         "file":  "decRegWCX.wcx"
+                    },
+                    {
+                        "name":  "wcx_msi",
+                        "version":  "2024-10",
+                        "url":  "https://github.com/ladislav-zezula/wcx_msi/raw/master/wcx_msi.zip",
+                        "sha256":  "",
+                        "size":  0,
+                        "target":  "plugins/wcx/wcx_msi",
+                        "expect":  "msi.wcx64",
+                        "source":  "github.com/ladislav-zezula/wcx_msi",
+                        "type":  "wcx",
+                        "replaces":  [
+                                         "msi-plus.wcx"
+                                     ],
+                        "note":  "Prebuilt zip in the repository (no releases); replaces MSI Plus 0.5"
+                    },
+                    {
+                        "name":  "Wcrez",
+                        "version":  "2.0",
+                        "url":  "https://totalcmd.net/download/wcrez2/main",
+                        "sha256":  "",
+                        "size":  0,
+                        "target":  "plugins/wcx/wcrez",
+                        "expect":  "",
+                        "source":  "totalcmd.net",
+                        "type":  "wcx",
+                        "replaces":  [
+                                         "ResExtract.wcx"
+                                     ],
+                        "note":  "PE resources, 32+64-bit; replaces ResExtract"
+                    },
+                    {
+                        "name":  "Audioconverter",
+                        "version":  "1.0",
+                        "url":  "https://totalcmd.net/download/Audioconverter/main",
+                        "sha256":  "",
+                        "size":  0,
+                        "target":  "plugins/wcx/Audioconverter2",
+                        "expect":  "",
+                        "source":  "totalcmd.net",
+                        "type":  "wcx",
+                        "replaces":  [
+                                         "audioconverter.wcx"
+                                     ],
+                        "note":  "rg_software, converts through SoX (basic conversion only)"
+                    },
+                    {
+                        "name":  "FATImage",
+                        "version":  "1.5.1-beta2",
+                        "url":  "https://totalcmd.net/download/fatimage/main",
+                        "sha256":  "",
+                        "size":  0,
+                        "target":  "plugins/wcx/FATImage",
+                        "expect":  "img.wcx64",
+                        "source":  "totalcmd.net",
+                        "type":  "wcx",
+                        "replaces":  [
+                                         "img.wcx"
+                                     ],
+                        "note":  "Floppy/FAT images, can write: keep backups of images you change"
                     }
                 ]
 }

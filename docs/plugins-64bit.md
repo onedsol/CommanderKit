@@ -159,25 +159,29 @@ Uninstaller64 1.01, VirtualDisk 1.3.3, HTMLView 1.2.6 (probably), LinkInfo 1.52,
 | 7zip | TC 11 packs, unpacks and deletes in 7z internally |
 | filesys | Ghisler's sample plugin; its fields match TC's built-in `tc` fields |
 
-## 6. Keep 32-bit (13)
+## 6. The remaining 32-bit-only plugins (16, re-checked 2026-12-02)
 
-No 64-bit version exists. These work only when Total Commander is started with
-`CommanderKit.exe /32`, or with `Platform=32` in `CommanderKit.ini`.
-
-| Plugin | Type | Note |
+| Plugin | Type | Decision |
 |---|---|---|
-| mbox | WCX | mbox mail files |
-| msi-plus | WCX | Possible replacement wcx_msi (github.com/ladislav-zezula); 64-bit unconfirmed |
-| ResExtract | WCX | Only reads 32-bit PE files anyway |
-| DBLister (WLX + WFX) | WLX/WFX | MySQL, PostgreSQL and MSSQL browser |
-| ADO Data Sources | WFX | |
-| badcopy | WFX | Copies from damaged media |
-| calendar | WFX | Low value; removing it is reasonable |
-| Device Manager | WFX | Windows Device Manager covers this |
-| Shared Files (netmon) | WFX | Lists open network files |
-| AmpView | WLX | Audio player; mMedia x64 can replace it |
-| NFOViewer | WLX | Lister text mode with the DOS character set probably suffices |
-| xBaseView | WLX | DBFViewer can replace it for DBF files |
+| msi-plus | WCX | Replaced by wcx_msi (Ladislav Zezula, 32+64-bit, prebuilt zip in its GitHub repository) |
+| ResExtract | WCX | Replaced by Wcrez 2.0 (totalcmd.net, 32+64-bit) |
+| AudioConverter | WCX | Replaced by Audioconverter 1.0 (rg_software, totalcmd.net; basic conversion through SoX) |
+| img | WCX | Replaced by FATImage 1.5.1-beta2 (totalcmd.net, 32+64-bit; it can write, so keep backups) |
+| AmpView | WLX | Removed: mMedia (64-bit, already in the pack) plays the same files |
+| xBaseView | WLX | Removed: DBFViewer covers DBF (its MDB and other formats are lost) |
+| NFOViewer | WLX | Removed: Lister shows NFO files with the DOS character set (key S) |
+| Device Manager | WFX | Removed: devmgmt.msc |
+| Shared Files (netmon) | WFX | Removed: fsmgmt.msc or `openfiles` |
+| calendar | WFX | Removed: little use |
+| aes | WCX | Kept 32-bit: the only 64-bit build is an unofficial 2013 beta port (VirusTotal 2/64). TC's own ZIP AES-256 encryption is the alternative |
+| HA | WCX | Kept 32-bit: hawcx 1.2.0-beta1 (github.com/indrekis) is a beta with reported stalls |
+| mbox | WCX | Kept 32-bit: no 64-bit version |
+| DBLister (WLX + WFX) | WLX/WFX | Kept 32-bit: no 64-bit version |
+| ADO Data Sources | WFX | Kept 32-bit: no 64-bit version |
+| badcopy | WFX | Kept 32-bit: no 64-bit version |
+
+The ones kept work only when Total Commander is started with `CommanderKit.exe /32`, or with
+`Platform=32` in `CommanderKit.ini`.
 
 The **Wcx6432** wrapper can load 32-bit packer plugins in 64-bit TC. Forum reports say it is
 slow and cannot pack.

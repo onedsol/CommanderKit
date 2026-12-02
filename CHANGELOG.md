@@ -13,7 +13,9 @@ All notable changes to CommanderKit. The version is in `VERSION`; change it with
   (VisualDirSize), MediaInfo (AudioInfo), Environment Variables Ex, EvtList (EventNT),
   NTFS FileStreams (ntfs4tc), Plugins (PluginManager), RSS Reader, Startups (StartupGuard),
   VirtualPanel (TempPanel), wfx_iOS (T-PoT), TC Wiper (Wipe), CD track (CD-Ripper) and
-  decRegWCX (WCReg). 74 of the 93 configured plugins now have a 64-bit version.
+  decRegWCX (WCReg).
+- Four more successors in the manifest, to pin with `fetch-plugins.ps1 -Pin`: wcx_msi (MSI Plus),
+  Wcrez (ResExtract), Audioconverter 1.0 and FATImage (img).
 
 ### Changed
 - `export-config.ps1` registers replacements from the manifest's `replaces` and `file`: lister and
@@ -21,9 +23,16 @@ All notable changes to CommanderKit. The version is in `VERSION`; change it with
   and a file system plugin listed twice keeps one entry.
 - `import-legacy.ps1` removes plugin folders that neither the configuration nor the manifest
   refers to.
+- The Media and Images custom column views use 64-bit plugins: MediaInfo for duration, bitrate,
+  channels, codecs, image format and size, ShellDetails for the bit depth (Images' "Other"
+  column, progressive/interlaced, becomes "Depth"). MediaInfo also takes the file types of the
+  old media and images plugins, plus MP4, MKV, WebM, FLV, TS, Opus and WebP.
 
 ### Removed
 - AceHelper and ext2fs: the PROC task manager and DiskInternals Reader cover them.
+- media.wdx and images.wdx (replaced by MediaInfo), AmpView (mMedia plays the same files),
+  xBaseView (DBFViewer), NFOViewer (Lister's DOS character set), Device Manager, Shared files
+  and calendar (Windows' own tools).
 
 ## [1.3.0] - 2026-12-02
 
