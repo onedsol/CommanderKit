@@ -22,3 +22,6 @@
 *.res       binary
 *.ico       binary
 *.exe       binary
+
+# GitHub workflows (YAML; LF like GitHub expects)
+*.yml       text eol=lf

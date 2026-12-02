@@ -1,0 +1,84 @@
+# Builds the launcher with Free Pascal and the public release zip on every push and pull
+# request. A tag vX.Y.Z also publishes a GitHub release with the zip attached; the tag must
+# match the launcher's FileVersion in src\TCPowerPack.rc (X.Y.Z.0).
+name: Build
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # create the release on tags
+
+env:
+  FPC_VERSION: 3.2.2
+  FPC_DIR: C:\FPC\3.2.2
+  FPC_URL: https://downloads.sourceforge.net/project/freepascal/Win32/3.2.2/fpc-3.2.2.i386-win32.exe
+  # SHA-1 published on the SourceForge file page for fpc-3.2.2.i386-win32.exe
+  FPC_SHA1: c3fc24290da7349e4fba763eaadd2a5bec07bfa3
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Free Pascal
+        id: fpc-cache
+        uses: actions/cache@v4
+        with:
+          path: C:\FPC
+          key: fpc-${{ env.FPC_VERSION }}-i386-win32-v1
+
+      - name: Install Free Pascal (i386-win32)
+        if: steps.fpc-cache.outputs.cache-hit != 'true'
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP 'fpc-setup.exe'
+          Invoke-WebRequest -Uri $env:FPC_URL -OutFile $installer -UserAgent 'Wget'
+          $sha1 = (Get-FileHash $installer -Algorithm SHA1).Hash.ToLower()
+          if ($sha1 -ne $env:FPC_SHA1) { throw "Free Pascal installer SHA-1 mismatch: $sha1" }
+          $p = Start-Process $installer -Wait -PassThru -ArgumentList @(
+            '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', "/DIR=$env:FPC_DIR")
+          if ($p.ExitCode -ne 0) { throw "Free Pascal installer failed ($($p.ExitCode))" }
+
+      - name: Check Free Pascal
+        run: |
+          $bin = Join-Path $env:FPC_DIR 'bin\i386-win32'
+          foreach ($tool in 'fpc.exe', 'windres.exe') {
+            if (-not (Test-Path (Join-Path $bin $tool))) { throw "$tool missing in $bin" }
+          }
+          & (Join-Path $bin 'fpc.exe') -iV
+
+      - name: Build launcher
+        run: ./scripts/build-launcher.ps1 -Fpc (Join-Path $env:FPC_DIR 'bin\i386-win32\fpc.exe')
+
+      - name: Build release zip
+        id: pack
+        run: |
+          ./scripts/build-pack.ps1 -Release
+          $zip = Get-ChildItem dist -Filter 'TCPowerPack-*.zip' | Select-Object -First 1
+          "zip=$($zip.FullName)" >> $env:GITHUB_OUTPUT
+          "name=$($zip.BaseName)" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.pack.outputs.name }}
+          path: ${{ steps.pack.outputs.zip }}
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = '${{ github.ref_name }}'
+          $exeVersion = (Get-Item build/Win32/Release/TCPowerPack.exe).VersionInfo.FileVersion
+          if ("$($tag.TrimStart('v')).0" -ne $exeVersion) {
+            throw "Tag $tag does not match the launcher version $exeVersion (src\TCPowerPack.rc)"
+          }
+          gh release create $tag '${{ steps.pack.outputs.zip }}' --title "TC PowerPack $($tag.TrimStart('v'))" --generate-notes

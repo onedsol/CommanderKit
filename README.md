@@ -170,6 +170,26 @@ Commander into `totalcmd\`, runs `scripts\fetch-plugins.ps1` and starts `TCPower
 
 Never publish a pack built with `-LicenseKey`.
 
+### Automatic builds (GitHub Actions)
+
+`.github/workflows/build.yml` runs on GitHub's Windows machines. It installs Free Pascal 3.2.2
+(Win32), checking the installer's SHA-1, and then runs `build-launcher.ps1` and
+`build-pack.ps1 -Release`:
+
+- **Every push to `master` and every pull request:** the release zip is kept as a build
+  artifact on the run's page under Actions.
+- **A version tag publishes a release:**
+  1. Set the new version in `src\TCPowerPack.rc` (`FILEVERSION`, `PRODUCTVERSION` and the
+     `FileVersion` and `ProductVersion` strings), for example `1.0.1.0`, and commit it.
+  2. Tag and push:
+
+         git tag v1.0.1
+         git push origin v1.0.1
+
+  The workflow checks that the tag matches the launcher's version (`v1.0.1` ↔ `1.0.1.0`), then
+  creates the GitHub release `TC PowerPack 1.0.1` with `TCPowerPack-1.0.1.0.zip` attached and
+  notes generated from the commits.
+
 ## Plugins
 
 64-bit Total Commander loads only 64-bit plugins. For a plugin listed as `x.wcx`, it looks for
