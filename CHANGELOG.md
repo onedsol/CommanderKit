@@ -5,6 +5,8 @@ All notable changes to CommanderKit. The version is in `VERSION`; change it with
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-02
+
 ### Added
 - The vertical bar between the panels gets CommanderKit icons too (`commanderkit-vertical.bar`);
   `/skin` switches it along with the top bar, and `/skin default` restores `VERTICAL.BAR`.
