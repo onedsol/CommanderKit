@@ -171,13 +171,17 @@ with `powershell -ExecutionPolicy Bypass -File scripts\<name>.ps1`.
 
 The pack has one version, `MAJOR.MINOR.PATCH`, stored in `VERSION`. The launcher carries it as
 file version `MAJOR.MINOR.PATCH.0` and product version `MAJOR.MINOR.PATCH`, and the release zip
-is named after it. Change it only with:
+is named after it. Show or change it with `scripts\set-version.ps1`:
 
-    .\scripts\set-version.ps1 1.0.1
+    .\scripts\set-version.ps1            # show: version in each place, mismatches, next versions
+    .\scripts\set-version.ps1 patch      # 1.2.3 -> 1.2.4   fixes
+    .\scripts\set-version.ps1 minor      # 1.2.3 -> 1.3.0   new features
+    .\scripts\set-version.ps1 major      # 1.2.3 -> 2.0.0   incompatible changes
+    .\scripts\set-version.ps1 1.4.0      # a given version (lower than the current one only with -Force)
 
-This updates `VERSION` and `src\TCPowerPack.rc`, and in `CHANGELOG.md` turns the notes under
-*Unreleased* into the `1.0.1` section with today's date. Write changes under *Unreleased* as you
-make them. `build-launcher.ps1`, `build-pack.ps1` and the GitHub workflow refuse to continue
+Setting a version updates `VERSION` and `src\TCPowerPack.rc`, and in `CHANGELOG.md` turns the
+notes under *Unreleased* into the new version's section with today's date. Write changes under
+*Unreleased* as you make them. `build-launcher.ps1`, `build-pack.ps1` and the GitHub workflow refuse to continue
 when the launcher and `VERSION` disagree.
 
 Plugin versions are not part of the pack version: `TCPowerPack.txt` reads them from the plugin
