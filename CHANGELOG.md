@@ -5,6 +5,8 @@ All notable changes to CommanderKit. The version is in `VERSION`; change it with
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-02
+
 ### Added
 - 22 replacement plugins (32+64-bit, from totalcmd.net, pinned and Defender-scanned) take the place
   of abandoned 32-bit ones: CudaLister (SynWrite listers), WLX Edge Viewer (IEView), TCOfficeView

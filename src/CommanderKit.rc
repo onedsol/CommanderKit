@@ -2,8 +2,8 @@ MAINICON ICON "CommanderKit.ico"
 1 24 "CommanderKit.manifest"
 
 1 VERSIONINFO
-FILEVERSION 1,3,0,0
-PRODUCTVERSION 1,3,0,0
+FILEVERSION 1,4,0,0
+PRODUCTVERSION 1,4,0,0
 FILEOS 0x40004
 FILETYPE 0x1
 {
@@ -13,11 +13,11 @@ FILETYPE 0x1
     {
       VALUE "FileDescription", "CommanderKit launcher for Total Commander (32/64-bit)\0"
       VALUE "LegalCopyright", "Copyright (c) 2026 Hermes Lorenzo, MIT License\0"
-      VALUE "FileVersion", "1.3.0.0\0"
+      VALUE "FileVersion", "1.4.0.0\0"
       VALUE "InternalName", "CommanderKit\0"
       VALUE "OriginalFilename", "CommanderKit.exe\0"
       VALUE "ProductName", "CommanderKit\0"
-      VALUE "ProductVersion", "1.3.0\0"
+      VALUE "ProductVersion", "1.4.0\0"
     }
   }
   BLOCK "VarFileInfo"
