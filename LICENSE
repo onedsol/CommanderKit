@@ -24,9 +24,10 @@ SOFTWARE.
 
 Third-party material not covered by the license above:
 
-src/CommanderKit.ico is the icon of TCPowerPack.exe from TC PowerPack 1.6 by
-Adam Bukowinski [BuKoX] (http://totalcmd.pl). It remains the work of its
-author and is included only to keep the launcher's familiar look.
+The skins (icon libraries and button bars) and the plugins are not part of
+this repository: the scripts copy or download them into a local pack. The
+skins come from TC PowerPack 1.6 by Adam Bukowinski [BuKoX] (http://totalcmd.pl)
+and remain the work of their authors.
 
 Total Commander is shareware by Christian Ghisler (https://www.ghisler.com)
 and is not part of this repository.

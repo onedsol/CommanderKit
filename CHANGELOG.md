@@ -5,6 +5,19 @@ All notable changes to CommanderKit. The version is in `VERSION`; change it with
 
 ## [Unreleased]
 
+### Added
+- Own icon: a teal diskette with a "CK" label, 16 to 256 px, drawn by `scripts\make-icon.ps1`.
+- `CommanderKit.exe /skin <name>` switches skins: it closes a running Total Commander, applies
+  the skin's icons, button bar and colours to `conf\wincmd.ini`, and starts it again.
+  `/skin default` returns to Total Commander's own icons. The user menu's Skins entries use it.
+
+### Fixed
+- The skins' button bars pointed at `%COMMANDER_PATH%\skins\...`, which is `totalcmd\` now, so
+  their icons were missing; `import-legacy.ps1` rewrites them to `%COMMANDERKIT_ROOT%`.
+
+### Removed
+- TC PowerPack's `skins.exe` (it edits `pp_conf.ini` and cannot work in CommanderKit) and its icon.
+
 ## [1.0.0] - 2026-12-02
 
 First release of CommanderKit, a portable 32/64-bit pack for Total Commander, inspired by and

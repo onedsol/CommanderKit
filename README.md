@@ -79,6 +79,24 @@ a renamed launcher reads its own ini.
 - Paths are absolute, built from the exe's location.
 - It uses `CreateProcessW` instead of `WinExec`.
 
+## Skins
+
+A skin is a folder `skins\<name>\` with any of: `files.dll` (file icons), `drives.dll` (drive
+icons), `<name>.bar` (button bar) and `<name>.tpl` (its `[colors]` section sets the panel
+colours). Switch with the user menu's *Skins* entries, or directly:
+
+    CommanderKit.exe /skin smooth
+    CommanderKit.exe /skin default      # Total Commander's own icons and DEFAULT.BAR
+
+The launcher closes a Total Commander running from the pack (it saves its settings on exit),
+writes the skin into `conf\wincmd.ini` with `%COMMANDERKIT_ROOT%` paths, and starts Total
+Commander again. Font settings in the old `.tpl` files are ignored: they were written for one
+screen resolution. This replaces TC PowerPack's `skins.exe`, which edited `pp_conf.ini`.
+
+The four skins (smooth, tcpck, futurist, wincmd) come from TC PowerPack 1.6 and are copied by
+`import-legacy.ps1`; they are not in the repository or the release zip, where only
+`/skin default` works until skins are added.
+
 ## Keeping the folder portable
 
 Any path in `conf\*.ini` that is written as an absolute path, such as
@@ -112,8 +130,9 @@ The Free Pascal build is about 50 KB.
 
 The project's version info and manifest come from `src\CommanderKit.rc`. The IDE's own Version
 Info and Manifest options are switched off, so keep them off to avoid duplicate resources. The
-icon (`src\CommanderKit.ico`, the original TC PowerPack 1.6 icon at 16 and 32 px) is also linked from
-the `.rc` file as `MAINICON`, so leave the IDE's Application icon setting alone.
+icon (`src\CommanderKit.ico`, 16 to 256 px) is also linked from the `.rc` file as `MAINICON`, so
+leave the IDE's Application icon setting alone. `scripts\make-icon.ps1` draws it and writes the
+`.ico`: a teal diskette with a `CK` label. Rebuild the launcher after changing it.
 
 ### Writing code for both compilers
 
@@ -237,6 +256,7 @@ target folder to `pack\plugins\plugins.json`, and its entry to `pack\conf\wincmd
 
 The launcher's source is under the MIT License. See [LICENSE](LICENSE).
 
-The icon (`src/CommanderKit.ico`) is from TC PowerPack 1.6 by Adam Bukowinski [BuKoX] and is not
-covered by the MIT License. Total Commander is shareware by Christian Ghisler and is not part of
-this repository.
+The icon (`src/CommanderKit.ico`) is CommanderKit's own and under the MIT License. The skins and
+plugins are not in this repository; the skins come from TC PowerPack 1.6 by Adam Bukowinski
+[BuKoX] and remain their authors' work. Total Commander is shareware by Christian Ghisler and is
+not part of this repository.

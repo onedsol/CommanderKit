@@ -133,6 +133,22 @@ if ($conf.Contains('user')) {
        -replace '(?i)^(cmd\d+=)https?://(totalcmd\.pl/powerpack|github\.com/onedsol/TCPowerPack)/?\s*$', "`${1}$projectUrl" `
        -replace '(?i)^(menu\d+=)TC PowerPack HomePage\s*$', '$1CommanderKit home page' `
        -replace '(?i)^(menu\d+=)TC PowerPack Info\s*$', '$1CommanderKit info' })
+
+  # Skins: TC PowerPack's skins.exe ("cmdN=...\skins\skins.exe smooth 0") becomes the launcher's
+  # /skin switch, and a "Default" entry returns to Total Commander's own icons
+  $user = [Collections.Generic.List[string]]::new(); $hasSkins = $false
+  foreach ($line in $conf['user']) {
+    if ($line -match '(?i)^cmd(\d+)=\S*\\skins\\skins\.exe\s+(\S+)') {
+      $user.Add("cmd$($Matches[1])=%COMMANDERKIT_ROOT%\CommanderKit.exe"); $user.Add("param$($Matches[1])=/skin $($Matches[2])"); $hasSkins = $true
+    } elseif ($line -match '(?i)^cmd(\d+)=%COMMANDERKIT_ROOT%\\CommanderKit\.exe\s*$') {
+      $user.Add($line); $hasSkins = $true
+    } else { $user.Add($line) }
+  }
+  if ($hasSkins -and -not ($user -match '(?i)^param\d+=/skin default\s*$')) {
+    $next = 1 + (($user | Where-Object { $_ -match '^menu(\d+)=' } | ForEach-Object { [int]($_ -replace '^menu(\d+)=.*', '$1') }) | Measure-Object -Maximum).Maximum
+    $user.Add("menu$next=Default (Total Commander icons)"); $user.Add("cmd$next=%COMMANDERKIT_ROOT%\CommanderKit.exe"); $user.Add("param$next=/skin default")
+  }
+  $conf['user'] = $user
 }
 
 foreach ($name in $pluginSections) {

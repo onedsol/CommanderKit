@@ -22,9 +22,10 @@ $To = [IO.Path]::GetFullPath($To)
 $conf = Join-Path $To 'conf\wincmd.ini'
 if (-not (Test-Path $conf)) { throw "$conf not found. Run export-config.ps1 first." }
 
-function Copy-Missing([string] $Source, [string] $Dest) {
+function Copy-Missing([string] $Source, [string] $Dest, [string[]] $ExcludeFiles = @()) {
   # /XC /XN /XO: skip files that already exist in the destination
-  robocopy $Source $Dest /E /XC /XN /XO /NJH /NJS /NFL /NDL /NP | Out-Null
+  $exclude = if ($ExcludeFiles) { @('/XF') + $ExcludeFiles } else { @() }
+  robocopy $Source $Dest /E /XC /XN /XO /NJH /NJS /NFL /NDL /NP @exclude | Out-Null
   if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE): $Source" }
 }
 
@@ -43,8 +44,20 @@ foreach ($dir in $dirs) {
   $copied++
 }
 
-# Skins (icon and bar libraries, skins.exe) and the editor
-if (Test-Path (Join-Path $From 'skins')) { Copy-Missing (Join-Path $From 'skins') (Join-Path $To 'skins') }
+# Skins (icon and bar libraries) and the editor. TC PowerPack's skins.exe is left out: it edits
+# pp_conf.ini and %COMMANDER_PATH%; CommanderKit.exe /skin <name> switches skins instead.
+if (Test-Path (Join-Path $From 'skins')) { Copy-Missing (Join-Path $From 'skins') (Join-Path $To 'skins') @('skins.exe') }
+$oldSwitcher = Join-Path $To 'skins\skins.exe'
+if (Test-Path $oldSwitcher) { Remove-Item $oldSwitcher }
+
+# Button bars point at their icons as %COMMANDER_PATH%\skins\...; Total Commander is in
+# totalcmd\ now, so the pack's own files are %COMMANDERKIT_ROOT%\... (safe to repeat)
+$enc = [Text.Encoding]::GetEncoding(1252)
+foreach ($bar in Get-ChildItem (Join-Path $To 'skins') -Recurse -Filter *.bar -EA 0) {
+  $t = [IO.File]::ReadAllText($bar.FullName, $enc)
+  $new = $t -replace '(?i)%COMMANDER_PATH%\\+(skins|plugins|Tools|conf)\\', '%COMMANDERKIT_ROOT%\$1\'
+  if ($new -ne $t) { [IO.File]::WriteAllText($bar.FullName, $new, $enc) }
+}
 New-Item -ItemType Directory -Force (Join-Path $To 'Tools') | Out-Null
 # (the 2006 powerpack_*.txt are not copied: build-pack.ps1 writes the pack's own CommanderKit.txt)
 foreach ($f in 'Tools\notepad2.exe', 'Tools\Notepad2.txt') {

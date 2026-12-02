@@ -350,6 +350,233 @@ begin
     CopyFileW(PWideChar(Src), PWideChar(Dst), False);
 end;
 
+{ --- skins
+
+  CommanderKit.exe /skin <name> applies skins\<name>\ to the configuration and (re)starts
+  Total Commander: files.dll becomes the file icon library (IconLib), drives.dll the drive
+  icons (DriveLib), <name>.bar the button bar and the [colors] section of <name>.tpl the
+  panel colours. /skin default goes back to Total Commander's own icons and DEFAULT.BAR.
+  Total Commander saves its settings when it closes, so a running copy is closed first. }
+
+const
+  SkinSwitch = '/skin';
+  DefaultSkin = 'default';
+  TCWindowClass = 'TTOTAL_CMD';
+  CloseTimeoutMs = 15000;
+  WM_CLOSE_ = $0010;
+  SYNCHRONIZE_ = $00100000;
+  PROCESS_QUERY_LIMITED_INFORMATION_ = $1000;
+
+{ Imported here because Delphi's and Free Pascal's Windows units declare them differently }
+function CKEnumWindows(lpEnumFunc: Pointer; lParam: LPARAM): BOOL; stdcall;
+  external 'user32.dll' name 'EnumWindows';
+function CKGetWindowThreadProcessId(hWnd: HWND; lpdwProcessId: PDWORD): DWORD; stdcall;
+  external 'user32.dll' name 'GetWindowThreadProcessId';
+function CKGetClassNameW(hWnd: HWND; lpClassName: PWideChar; nMaxCount: Integer): Integer; stdcall;
+  external 'user32.dll' name 'GetClassNameW';
+function CKPostMessageW(hWnd: HWND; Msg: UINT; wParam: WPARAM; lParam: LPARAM): BOOL; stdcall;
+  external 'user32.dll' name 'PostMessageW';
+function CKQueryFullProcessImageNameW(hProcess: THandle; dwFlags: DWORD; lpExeName: PWideChar;
+  var lpdwSize: DWORD): BOOL; stdcall; external 'kernel32.dll' name 'QueryFullProcessImageNameW';
+
+var
+  { EnumWindows callback state }
+  FoundWindows: array of HWND;
+  FoundPids: array of DWORD;
+  SearchDir: string;
+
+function UpperW(const S: string): string;
+begin
+  Result := S;
+  UniqueString(Result);
+  if Result <> '' then
+    CharUpperBuffW(PWideChar(Result), Length(Result));
+end;
+
+function ProcessImage(Pid: DWORD): string;
+var
+  H: THandle;
+  Buf: array[0..1023] of WideChar;
+  Len: DWORD;
+begin
+  Result := '';
+  H := OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION_, False, Pid);
+  if H = 0 then
+    Exit;
+  Len := Length(Buf);
+  if CKQueryFullProcessImageNameW(H, 0, @Buf[0], Len) then
+    SetString(Result, PWideChar(@Buf[0]), Len);
+  CloseHandle(H);
+end;
+
+{ Collects Total Commander main windows whose program lives in SearchDir }
+function CollectTCWindow(Wnd: HWND; Param: LPARAM): BOOL; stdcall;
+var
+  ClassBuf: array[0..63] of WideChar;
+  ClassName: string;
+  Pid: DWORD;
+  N: Integer;
+begin
+  Result := True;
+  N := CKGetClassNameW(Wnd, @ClassBuf[0], Length(ClassBuf));
+  SetString(ClassName, PWideChar(@ClassBuf[0]), N);
+  if ClassName <> TCWindowClass then
+    Exit;
+  Pid := 0;
+  CKGetWindowThreadProcessId(Wnd, @Pid);
+  if Copy(UpperW(ProcessImage(Pid)), 1, Length(SearchDir)) <> SearchDir then
+    Exit;
+  N := Length(FoundWindows);
+  SetLength(FoundWindows, N + 1);
+  SetLength(FoundPids, N + 1);
+  FoundWindows[N] := Wnd;
+  FoundPids[N] := Pid;
+end;
+
+{ Closes the Total Commander copies running from TCDir; True when none is left }
+function CloseRunningTC(const TCDir: string; out WasRunning: Boolean): Boolean;
+var
+  I: Integer;
+  H: THandle;
+begin
+  SetLength(FoundWindows, 0);
+  SetLength(FoundPids, 0);
+  SearchDir := UpperW(TCDir);
+  CKEnumWindows(@CollectTCWindow, 0);
+  WasRunning := Length(FoundWindows) > 0;
+  Result := True;
+  if not WasRunning then
+    Exit;
+  for I := 0 to High(FoundWindows) do
+    CKPostMessageW(FoundWindows[I], WM_CLOSE_, 0, 0);
+  for I := 0 to High(FoundPids) do
+  begin
+    H := OpenProcess(SYNCHRONIZE_, False, FoundPids[I]);
+    if H <> 0 then
+    begin
+      if WaitForSingleObject(H, CloseTimeoutMs) <> WAIT_OBJECT_0 then
+        Result := False;
+      CloseHandle(H);
+    end;
+  end;
+end;
+
+procedure WriteConf(const ConfIni, Section, Key, Value: string);
+begin
+  if Value = '' then
+    WritePrivateProfileStringW(PWideChar(Section), PWideChar(Key), nil, PWideChar(ConfIni))
+  else
+    WritePrivateProfileStringW(PWideChar(Section), PWideChar(Key), PWideChar(Value), PWideChar(ConfIni));
+end;
+
+{ Copies the key=value lines of Section in IniFile into the [Colors] section of ConfIni }
+procedure CopyColors(const IniFile, Section, ConfIni: string);
+var
+  Buf: array[0..8191] of WideChar;
+  Len: DWORD;
+  P: PWideChar;
+  Line: string;
+  Eq: Integer;
+begin
+  Len := GetPrivateProfileSectionW(PWideChar(Section), @Buf[0], Length(Buf), PWideChar(IniFile));
+  if Len = 0 then
+    Exit;
+  P := @Buf[0];
+  while P^ <> #0 do
+  begin
+    Line := P;
+    Inc(P, Length(Line) + 1);
+    Eq := Pos('=', Line);
+    if Eq > 1 then
+      WriteConf(ConfIni, 'Colors', Trim(Copy(Line, 1, Eq - 1)), Trim(Copy(Line, Eq + 1, MaxInt)));
+  end;
+end;
+
+{ Removes a leading "/skin <name>" from Tail and returns the name; '' when there is none }
+function TakeSkin(var Tail: string): string;
+var
+  P, Start: Integer;
+begin
+  Result := '';
+  if not SameTextAscii(Copy(Tail, 1, Length(SkinSwitch)), SkinSwitch) or
+    (Length(Tail) <= Length(SkinSwitch)) or (Tail[Length(SkinSwitch) + 1] > ' ') then
+    Exit;
+  P := Length(SkinSwitch) + 1;
+  while (P <= Length(Tail)) and (Tail[P] <= ' ') do
+    Inc(P);
+  if (P <= Length(Tail)) and (Tail[P] = '"') then
+  begin
+    Inc(P);
+    Start := P;
+    while (P <= Length(Tail)) and (Tail[P] <> '"') do
+      Inc(P);
+    Result := Copy(Tail, Start, P - Start);
+    Inc(P);
+  end
+  else
+  begin
+    Start := P;
+    while (P <= Length(Tail)) and (Tail[P] > ' ') do
+      Inc(P);
+    Result := Copy(Tail, Start, P - Start);
+  end;
+  Tail := Trim(Copy(Tail, P, MaxInt));
+end;
+
+{ Applies the skin; False when the user cancels or Total Commander does not close }
+function ApplySkin(const Dir, ConfIni, TCDir, Skin: string): Boolean;
+const
+  DefaultColors: array[0..6] of string = ('InverseCursor=0', 'InverseSelection=0',
+    'BackColor=-1', 'ForeColor=-1', 'MarkColor=-1', 'CursorColor=-1', 'CursorText=-1');
+var
+  SkinDir, Rel, Value: string;
+  Running, IsDefault: Boolean;
+  I, Eq: Integer;
+begin
+  Result := False;
+  IsDefault := SameTextAscii(Skin, DefaultSkin);
+  SkinDir := Dir + 'skins' + PathDelim + Skin + PathDelim;
+  if not IsDefault and not FileExists(SkinDir + Skin + '.tpl') and
+    not FileExists(SkinDir + 'files.dll') and not FileExists(SkinDir + Skin + '.bar') then
+  begin
+    ShowError('Skin not found: ' + Skin + sLineBreak + SkinDir);
+    Exit;
+  end;
+
+  { Close a running Total Commander first, or it would overwrite the change when it exits }
+  if not CloseRunningTC(TCDir, Running) then
+  begin
+    ShowError('Total Commander did not close, so the skin "' + Skin + '" was not applied.');
+    Exit;
+  end;
+
+  if IsDefault then
+  begin
+    WriteConf(ConfIni, 'Configuration', 'IconLib', '');
+    WriteConf(ConfIni, 'Configuration', 'DriveLib', '');
+    WriteConf(ConfIni, 'Buttonbar', 'Buttonbar', '%' + RootVar + '%\DEFAULT.BAR');
+    for I := 0 to High(DefaultColors) do
+    begin
+      Eq := Pos('=', DefaultColors[I]);
+      WriteConf(ConfIni, 'Colors', Copy(DefaultColors[I], 1, Eq - 1), Copy(DefaultColors[I], Eq + 1, MaxInt));
+    end;
+  end
+  else
+  begin
+    { Stored with %COMMANDERKIT_ROOT% so the pack stays portable }
+    Rel := '%' + RootVar + '%\skins\' + Skin + '\';
+    if FileExists(SkinDir + 'files.dll') then Value := Rel + 'files.dll' else Value := '';
+    WriteConf(ConfIni, 'Configuration', 'IconLib', Value);
+    if FileExists(SkinDir + 'drives.dll') then Value := Rel + 'drives.dll' else Value := '';
+    WriteConf(ConfIni, 'Configuration', 'DriveLib', Value);
+    if FileExists(SkinDir + Skin + '.bar') then Value := Rel + Skin + '.bar'
+    else Value := '%' + RootVar + '%\DEFAULT.BAR';
+    WriteConf(ConfIni, 'Buttonbar', 'Buttonbar', Value);
+    CopyColors(SkinDir + Skin + '.tpl', 'colors', ConfIni);
+  end;
+  Result := True;
+end;
+
 function StartTC(const Exe, ConfIni, FtpIni, Tail, WorkDir: string): Boolean;
 var
   CmdLine: string;
@@ -365,7 +592,7 @@ function Run: Integer;
 var
   ExePath, IniFile, Dir, TCDir, ConfDir, ConfIni, FtpIni, Tail, Wanted, Primary,
   Fallback: string;
-  ExeSetting, ConfSetting, PlatformSetting, TCDirSetting: string;
+  ExeSetting, ConfSetting, PlatformSetting, TCDirSetting, Skin: string;
   Switch: Integer;
   OS64, Want64: Boolean;
   Err: DWORD;
@@ -395,6 +622,9 @@ begin
 
   Tail := CommandLineTail;
   Switch := TakeSwitch(Tail);
+  Skin := TakeSkin(Tail);
+  if (Skin <> '') and not ApplySkin(Dir, ConfIni, TCDir, Skin) then
+    Exit;
   OS64 := Is64BitWindows;
   Fallback := '';
 
