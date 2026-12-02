@@ -38,6 +38,11 @@ foreach ($need in $needs) { if (-not (Test-Path $need)) { throw "Missing: $need"
 $version = (Get-Item $Launcher).VersionInfo.FileVersion
 
 $dest = Join-Path $Out $(if ($Release) { "TCPowerPack-$version" } else { 'TC PowerPack' })
+# Refuse to replace a pack that is in use: deleting it half-way would leave it broken
+$running = Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith("$dest\", 'OrdinalIgnoreCase') }
+if ($running) {
+  throw "Close these programs running from ${dest} first: $(($running | ForEach-Object Name | Sort-Object -Unique) -join ', ')"
+}
 if (Test-Path $dest) { Remove-Item $dest -Recurse -Force }
 New-Item -ItemType Directory -Force $dest | Out-Null
 

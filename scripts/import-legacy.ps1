@@ -27,9 +27,10 @@ function Copy-Missing([string] $Source, [string] $Dest) {
   if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE): $Source" }
 }
 
-# Plugin folders referenced in the config, relative to the pack root
+# Folders under plugins\ that the config points to: plugins (.wcx/.wlx/.wfx/.wdx) and the
+# external packers in plugins\arc (Rar.exe, Arj.exe...) alike, relative to the pack root
 $text = [IO.File]::ReadAllText($conf, [Text.Encoding]::GetEncoding(1252))
-$dirs = [regex]::Matches($text, '(?i)%(?:TCPP_ROOT|COMMANDER_PATH)%\\+([^,;"\r\n]+?\.w(cx|lx|fx|dx))') |
+$dirs = [regex]::Matches($text, '(?i)%(?:TCPP_ROOT|COMMANDER_PATH)%\\+(plugins\\[^,;"|\r\n]+?\.[a-z0-9]{2,5})(?=["\s,;|]|$)') |
   ForEach-Object { Split-Path (($_.Groups[1].Value) -replace '\\+', '\') } |
   Sort-Object -Unique
 
