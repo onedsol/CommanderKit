@@ -709,8 +709,8 @@
                         "name":  "wcx_msi",
                         "version":  "2024-10",
                         "url":  "https://github.com/ladislav-zezula/wcx_msi/raw/master/wcx_msi.zip",
-                        "sha256":  "",
-                        "size":  0,
+                        "sha256":  "be0abc87e861e74f9a4a346f9ec622f3a4d2c16467fd877177f4d9d0d188febb",
+                        "size":  41862,
                         "target":  "plugins/wcx/wcx_msi",
                         "expect":  "msi.wcx64",
                         "source":  "github.com/ladislav-zezula/wcx_msi",
@@ -718,52 +718,56 @@
                         "replaces":  [
                                          "msi-plus.wcx"
                                      ],
-                        "note":  "Prebuilt zip in the repository (no releases); replaces MSI Plus 0.5"
+                        "note":  "Prebuilt zip in the repository (no releases); replaces MSI Plus 0.5",
+                        "file":  "msi.wcx"
                     },
                     {
                         "name":  "Wcrez",
                         "version":  "2.0",
                         "url":  "https://totalcmd.net/download/wcrez2/main",
-                        "sha256":  "",
-                        "size":  0,
+                        "sha256":  "8b880256cb2d8eff20bf30db4b26b73f8b7b892603e6c7072cba618b18937b99",
+                        "size":  462155,
                         "target":  "plugins/wcx/wcrez",
-                        "expect":  "",
+                        "expect":  "wcres.wcx64",
                         "source":  "totalcmd.net",
                         "type":  "wcx",
                         "replaces":  [
                                          "ResExtract.wcx"
                                      ],
-                        "note":  "PE resources, 32+64-bit; replaces ResExtract"
+                        "note":  "PE resources, 32+64-bit; replaces ResExtract",
+                        "file":  "wcres.wcx"
                     },
                     {
                         "name":  "Audioconverter",
                         "version":  "1.0",
                         "url":  "https://totalcmd.net/download/Audioconverter/main",
-                        "sha256":  "",
-                        "size":  0,
+                        "sha256":  "a78b4ce91c671c5864e191fa4584d20704bd94d05f2ac1f5ad84d72f1e464220",
+                        "size":  6117879,
                         "target":  "plugins/wcx/Audioconverter2",
-                        "expect":  "",
+                        "expect":  "audioconverter.wcx64",
                         "source":  "totalcmd.net",
                         "type":  "wcx",
                         "replaces":  [
                                          "audioconverter.wcx"
                                      ],
-                        "note":  "rg_software, converts through SoX (basic conversion only)"
+                        "note":  "rg_software, converts through SoX (basic conversion only)",
+                        "file":  "audioconverter.wcx"
                     },
                     {
                         "name":  "FATImage",
                         "version":  "1.5.1-beta2",
                         "url":  "https://totalcmd.net/download/fatimage/main",
-                        "sha256":  "",
-                        "size":  0,
+                        "sha256":  "2a70d452ee32ea4b92b589b6804314b27b37409055282e77bfd60d31c3a0e4dd",
+                        "size":  765881,
                         "target":  "plugins/wcx/FATImage",
-                        "expect":  "img.wcx64",
+                        "expect":  "fatimg.wcx64",
                         "source":  "totalcmd.net",
                         "type":  "wcx",
                         "replaces":  [
                                          "img.wcx"
                                      ],
-                        "note":  "Floppy/FAT images, can write: keep backups of images you change"
+                        "note":  "Floppy/FAT images, can write: keep backups of images you change",
+                        "file":  "fatimg.wcx"
                     }
                 ]
 }

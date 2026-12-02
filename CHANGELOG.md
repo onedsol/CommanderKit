@@ -14,8 +14,9 @@ All notable changes to CommanderKit. The version is in `VERSION`; change it with
   NTFS FileStreams (ntfs4tc), Plugins (PluginManager), RSS Reader, Startups (StartupGuard),
   VirtualPanel (TempPanel), wfx_iOS (T-PoT), TC Wiper (Wipe), CD track (CD-Ripper) and
   decRegWCX (WCReg).
-- Four more successors in the manifest, to pin with `fetch-plugins.ps1 -Pin`: wcx_msi (MSI Plus),
-  Wcrez (ResExtract), Audioconverter 1.0 and FATImage (img).
+- Four more successors (32+64-bit, pinned): wcx_msi (MSI Plus), Wcrez (ResExtract),
+  Audioconverter 1.0 and FATImage (img). 78 of the 86 configured plugins now have a 64-bit
+  version; the rest are listed in `docs/plugins-64bit.md`.
 
 ### Changed
 - `export-config.ps1` registers replacements from the manifest's `replaces` and `file`: lister and
