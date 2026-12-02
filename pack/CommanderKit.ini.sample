@@ -1,4 +1,4 @@
-; Optional. Copy next to TCPowerPack.exe as TCPowerPack.ini (the ini takes the exe's name).
+; Optional. Copy next to CommanderKit.exe as CommanderKit.ini (the ini takes the exe's name).
 ; Every key is optional. Relative paths are relative to the launcher's folder; %VARS% are expanded.
 [Launcher]
 ; Which Total Commander to start:
@@ -11,7 +11,7 @@
 ; A specific program to start; overrides Platform. /32 and /64 still override this.
 ;Exe=TOTALCMD64.EXE
 
-; Folder holding pp_conf.ini and pp_ftp.ini.
+; Folder holding wincmd.ini and wcx_ftp.ini.
 ;ConfDir=conf
 
 ; Folder holding Total Commander. Default: the totalcmd subfolder, or this folder when

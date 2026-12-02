@@ -1,15 +1,15 @@
-program TCPowerPack;
+program CommanderKit;
 
-{ Builds with Delphi (src\TCPowerPack.dproj) and with Free Pascal
+{ Builds with Delphi (src\CommanderKit.dproj) and with Free Pascal
   (scripts\build-launcher.ps1). Version info, manifest and icon come from
-  TCPowerPack.rc in both. }
+  CommanderKit.rc in both. }
 
 {$APPTYPE GUI}  // no console window; Free Pascal's default is a console program
 {$IFDEF FPC}
   {$MODE DELPHIUNICODE}
-  {$R TCPowerPack.rc}
+  {$R CommanderKit.rc}
 {$ELSE}
-  {$R 'TCPowerPack.res' 'TCPowerPack.rc'}
+  {$R 'CommanderKit.res' 'CommanderKit.rc'}
 {$ENDIF}
 
 uses

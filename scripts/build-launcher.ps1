@@ -1,12 +1,12 @@
 <#
 .SYNOPSIS
-  Builds TCPowerPack.exe with Free Pascal, without RAD Studio.
+  Builds CommanderKit.exe with Free Pascal, without RAD Studio.
 
 .DESCRIPTION
-  Compiles src\TCPowerPack.dpr for Win32 into build\Win32\Release\TCPowerPack.exe, the same
+  Compiles src\CommanderKit.dpr for Win32 into build\Win32\Release\CommanderKit.exe, the same
   place the Delphi Release build goes, so build-pack.ps1 works with either.
   Free Pascal is found, in order: -Fpc, fpc.exe on the PATH, then the usual Lazarus and FPC
-  install folders. The i386-win32 compiler is needed, with windres for TCPowerPack.rc; both
+  install folders. The i386-win32 compiler is needed, with windres for CommanderKit.rc; both
   come with the 32-bit Lazarus and FPC installers.
 
 .EXAMPLE
@@ -44,12 +44,12 @@ New-Item -ItemType Directory -Force $Out, $units | Out-Null
 # Unicode string mode, GUI app type and resources itself
 Push-Location (Join-Path $root 'src')
 try {
-  & $Fpc -B -O2 -XX -CX -Xs -Pi386 -Twin32 "-FE$Out" "-FU$units" TCPowerPack.dpr |
+  & $Fpc -B -O2 -XX -CX -Xs -Pi386 -Twin32 "-FE$Out" "-FU$units" CommanderKit.dpr |
     Where-Object { $_ -match 'Error|Fatal|Warning|lines compiled' }
   if ($LASTEXITCODE -ne 0) { throw "Free Pascal failed (exit $LASTEXITCODE)" }
 } finally { Pop-Location }
 
-$exe = Join-Path $Out 'TCPowerPack.exe'
+$exe = Join-Path $Out 'CommanderKit.exe'
 $version = (Get-Content (Join-Path $root 'VERSION') -TotalCount 1).Trim()
 $exeVersion = (Get-Item $exe).VersionInfo.FileVersion
 if ($exeVersion -ne "$version.0") {

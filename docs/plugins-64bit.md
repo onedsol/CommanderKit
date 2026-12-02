@@ -1,6 +1,6 @@
-# PowerPack plugins and 64-bit Total Commander
+# TC PowerPack 1.6 plugins and 64-bit Total Commander
 
-Status of the 131 plugins configured in `conf\pp_conf.ini` of TC PowerPack 1.6, checked on
+Status of the 131 plugins configured in `conf\pp_conf.ini` of TC PowerPack 1.6 (now `conf\wincmd.ini` in CommanderKit), checked on
 2026-12-01 for Total Commander 11.58 64-bit. 64-bit TC only loads 64-bit plugins
 (`.wcx64` / `.wlx64` / `.wfx64` / `.wdx64`).
 
@@ -18,7 +18,7 @@ entries were re-checked independently and all matched.
 | Current | 12 | Already the latest, already 64-bit |
 | Remove: obsolete | 24 | For hardware or software that is gone (old phones, Flash, Nero, IE...) |
 | Remove: built into TC 11 | 4 | Total Commander does this itself now |
-| Keep 32-bit | 13 | Still useful, no 64-bit version exists; use `TCPowerPack.exe /32` |
+| Keep 32-bit | 13 | Still useful, no 64-bit version exists; use `CommanderKit.exe /32` |
 | Unknown | 1 | Could not be identified |
 
 Confidence: **H** confirmed on the official page, **M** indirect or partly confirmed,
@@ -162,7 +162,7 @@ Uninstaller64 1.01, VirtualDisk 1.3.3, HTMLView 1.2.6 (probably), LinkInfo 1.52,
 ## 6. Keep 32-bit (13)
 
 No 64-bit version exists. These work only when Total Commander is started with
-`TCPowerPack.exe /32`, or with `Platform=32` in `TCPowerPack.ini`.
+`CommanderKit.exe /32`, or with `Platform=32` in `CommanderKit.ini`.
 
 | Plugin | Type | Note |
 |---|---|---|

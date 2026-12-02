@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-  Shows or sets the TC PowerPack version.
+  Shows or sets the CommanderKit version.
 
 .DESCRIPTION
   The version (MAJOR.MINOR.PATCH) lives in VERSION at the repository root. Setting it writes it
-  there and into the launcher's version resource (src\TCPowerPack.rc: file version
+  there and into the launcher's version resource (src\CommanderKit.rc: file version
   MAJOR.MINOR.PATCH.0, product version MAJOR.MINOR.PATCH), and in CHANGELOG.md turns the
   "Unreleased" notes into the new version's section with today's date.
 
@@ -34,7 +34,7 @@ $ErrorActionPreference = 'Stop'
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $ascii = [Text.Encoding]::ASCII
 $versionPath = Join-Path $root 'VERSION'
-$rcPath = Join-Path $root 'src\TCPowerPack.rc'
+$rcPath = Join-Path $root 'src\CommanderKit.rc'
 $logPath = Join-Path $root 'CHANGELOG.md'
 
 $current = (Get-Content $versionPath -TotalCount 1).Trim()
@@ -45,7 +45,7 @@ if ($Version -eq 'show') {
   $rc = [IO.File]::ReadAllText($rcPath, $ascii)
   $rcFile = if ($rc -match '"FileVersion", "([^"\\]*)') { $Matches[1] } else { '?' }
   $rcProduct = if ($rc -match '"ProductVersion", "([^"\\]*)') { $Matches[1] } else { '?' }
-  $exePath = Join-Path $root 'build\Win32\Release\TCPowerPack.exe'
+  $exePath = Join-Path $root 'build\Win32\Release\CommanderKit.exe'
   $exe = if (Test-Path $exePath) { (Get-Item $exePath).VersionInfo.FileVersion } else { 'not built' }
   $log = [IO.File]::ReadAllText($logPath)
   $logLatest = if ($log -match '(?m)^## \[(\d+\.\d+\.\d+)\]') { $Matches[1] } else { 'none' }
@@ -65,7 +65,7 @@ if ($Version -eq 'show') {
   "Latest git tag:      $(if ($tag) { $tag } else { 'none' })"
   ''
   $problems = @()
-  if ($rcFile -ne "$current.0" -or $rcProduct -ne $current) { $problems += 'src\TCPowerPack.rc differs: run set-version.ps1 ' + $current }
+  if ($rcFile -ne "$current.0" -or $rcProduct -ne $current) { $problems += 'src\CommanderKit.rc differs: run set-version.ps1 ' + $current }
   if ($exe -ne 'not built' -and $exe -ne "$current.0") { $problems += 'built launcher differs: rebuild it' }
   if ($logLatest -ne $current) {
     $problems += if ($log -match "(?m)^## \[$([regex]::Escape($current))\]") { "CHANGELOG.md's newest section is $logLatest, not $current" }
@@ -111,5 +111,5 @@ if ($log -match "(?m)^## \[$([regex]::Escape($new))\]") {
   [IO.File]::WriteAllText($logPath, $log)
 }
 
-"Version $current -> $new in VERSION, src\TCPowerPack.rc ($fileVersion) and CHANGELOG.md."
+"Version $current -> $new in VERSION, src\CommanderKit.rc ($fileVersion) and CHANGELOG.md."
 "Next: rebuild the launcher, commit, then: git tag v$new"

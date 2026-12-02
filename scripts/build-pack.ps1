@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-  Builds the portable TC PowerPack: a complete pack for yourself, or a public release zip.
+  Builds the portable CommanderKit pack: a complete pack for yourself, or a public release zip.
 
 .DESCRIPTION
-  Default (complete pack in dist\TC PowerPack):
+  Default (complete pack in dist\CommanderKit):
     1. pack\ (configuration, button bars, skins, tools and plugins) at the root
     2. the launcher from build\Win32\Release at the root
     3. Total Commander from totalcmd\, unchanged, in its own totalcmd\ subfolder
@@ -25,7 +25,7 @@ param(
   [string] $Out = (Join-Path $PSScriptRoot '..\dist'),
   [string] $TotalCmd = (Join-Path $PSScriptRoot '..\totalcmd'),
   [string] $Pack = (Join-Path $PSScriptRoot '..\pack'),
-  [string] $Launcher = (Join-Path $PSScriptRoot '..\build\Win32\Release\TCPowerPack.exe'),
+  [string] $Launcher = (Join-Path $PSScriptRoot '..\build\Win32\Release\CommanderKit.exe'),
   [string] $LicenseKey,
   [switch] $Release,
   [switch] $Zip
@@ -33,7 +33,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $Out = [IO.Path]::GetFullPath($Out); $Pack = [IO.Path]::GetFullPath($Pack)
 if ($Release -and $LicenseKey) { throw '-LicenseKey cannot be used with -Release: a public release must not contain your key.' }
-$needs = @("$Pack\conf\pp_conf.ini", $Launcher) + $(if (-not $Release) { "$TotalCmd\TOTALCMD64.EXE" })
+$needs = @("$Pack\conf\wincmd.ini", $Launcher) + $(if (-not $Release) { "$TotalCmd\TOTALCMD64.EXE" })
 foreach ($need in $needs) { if (-not (Test-Path $need)) { throw "Missing: $need" } }
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $version = (Get-Content (Join-Path $root 'VERSION') -TotalCount 1).Trim()
@@ -42,7 +42,7 @@ if ($launcherVersion -ne "$version.0") {
   throw "Launcher version $launcherVersion does not match VERSION ($version). Rebuild the launcher."
 }
 
-# TCPowerPack.txt: versions of the pack, launcher, Total Commander and every configured plugin
+# CommanderKit.txt: versions of the pack, launcher, Total Commander and every configured plugin
 function Get-FileVersionText([string] $File) {
   $vi = (Get-Item -LiteralPath $File).VersionInfo
   $v = if ($vi.FileVersion) { $vi.FileVersion } else { $vi.ProductVersion }
@@ -62,11 +62,11 @@ function Write-PackInfo([string] $Dir, [bool] $IsRelease) {
   # Plugin entries: one row per plugin file, with the extensions or name it is registered for
   $types = @{ PackerPlugins = 'WCX'; FileSystemPlugins = 'WFX'; ListerPlugins = 'WLX'; ContentPlugins = 'WDX' }
   $rows = [ordered]@{}; $section = ''
-  foreach ($line in [IO.File]::ReadAllLines("$Dir\conf\pp_conf.ini", $enc)) {
+  foreach ($line in [IO.File]::ReadAllLines("$Dir\conf\wincmd.ini", $enc)) {
     if ($line -match '^\[(.+)\]') { $section = $Matches[1]; continue }
     if (-not $types.ContainsKey($section)) { continue }
     if ($line -notmatch '^([^=]+)=(?:\d+,)?(.*\.w(cx|lx|fx|dx))\s*$') { continue }
-    $key = $Matches[1]; $rel = ($Matches[2] -replace '(?i)%TCPP_ROOT%\\+', '' -replace '\\+', '\')
+    $key = $Matches[1]; $rel = ($Matches[2] -replace '(?i)%COMMANDERKIT_ROOT%\\+', '' -replace '\\+', '\')
     if (-not $rows.Contains($rel)) { $rows[$rel] = [pscustomobject]@{ Type = $types[$section]; Path = $rel; Keys = @() } }
     if ($section -in 'PackerPlugins', 'FileSystemPlugins') { $rows[$rel].Keys += $key }
   }
@@ -92,11 +92,11 @@ function Write-PackInfo([string] $Dir, [bool] $IsRelease) {
   $m = [regex]::Match($log, "(?ms)^## \[$([regex]::Escape($version))\][^\n]*\n(.*?)(?=^## \[|\z)")
 
   $out = [Collections.Generic.List[string]]::new()
-  $out.Add("TC PowerPack $version")
+  $out.Add("CommanderKit $version")
   $out.Add('=' * (13 + $version.Length))
   $out.Add('')
   $out.Add("Built:            $(Get-Date -Format 'yyyy-MM-dd')")
-  $out.Add("Launcher:         TCPowerPack.exe $launcherVersion")
+  $out.Add("Launcher:         CommanderKit.exe $launcherVersion")
   $out.Add('Total Commander:  ' + $(if ($tc) { $tc -join ', ' } else { 'not included - install it into the totalcmd folder (https://www.ghisler.com)' }))
   $out.Add('Plugins:          ' + $(if ($IsRelease) {
       "$(@($table).Count) configured, $(@($table | Where-Object { $_.Bits -eq 'fetch' }).Count) downloaded by scripts\fetch-plugins.ps1"
@@ -104,13 +104,13 @@ function Write-PackInfo([string] $Dir, [bool] $IsRelease) {
       "$(@($table).Count) configured, $(@($table | Where-Object { $_.Bits -match '64' }).Count) with a 64-bit version"
     }))
   $out.Add('')
-  $out.Add('Project, source and licence (MIT): https://github.com/onedsol/TCPowerPack')
-  $out.Add('Based on TC PowerPack 1.6 (2006) by Adam Bukowinski [BuKoX], http://totalcmd.pl')
+  $out.Add('Project, source and licence (MIT): https://github.com/onedsol/CommanderKit')
+  $out.Add('Inspired by and based on TC PowerPack 1.6 (2006) by Adam Bukowinski [BuKoX], http://totalcmd.pl')
   $out.Add('Total Commander is shareware by Christian Ghisler. Plugins belong to their authors.')
   $out.Add('')
   $out.Add('Plugins')
   $out.Add('-------')
-  $out.Add('Bits: 32+64 = both versions present, 32 = only 32-bit (start with TCPowerPack.exe /32),')
+  $out.Add('Bits: 32+64 = both versions present, 32 = only 32-bit (start with CommanderKit.exe /32),')
   $out.Add('      fetch = downloaded by scripts\fetch-plugins.ps1, - = not included in this build.')
   $out.Add('')
   $out.AddRange([string[]](($table | Sort-Object Type, Plugin | Format-Table Type, Plugin, Version, Bits, For -AutoSize | Out-String -Width 200).Trim() -split "`r?`n" | ForEach-Object { $_.TrimEnd() }))
@@ -119,10 +119,10 @@ function Write-PackInfo([string] $Dir, [bool] $IsRelease) {
     $out.Add(''); $out.Add("Changes in $version"); $out.Add('-' * (11 + $version.Length))
     $out.AddRange([string[]]($m.Groups[1].Value.Trim() -split "`r?`n" | ForEach-Object { ($_ -replace '^###\s+(.+)$', '$1:') -replace '`', '' }))
   }
-  [IO.File]::WriteAllText((Join-Path $Dir 'TCPowerPack.txt'), (($out -join "`r`n") + "`r`n"), $enc)
+  [IO.File]::WriteAllText((Join-Path $Dir 'CommanderKit.txt'), (($out -join "`r`n") + "`r`n"), $enc)
 }
 
-$dest = Join-Path $Out $(if ($Release) { "TCPowerPack-$version" } else { 'TC PowerPack' })
+$dest = Join-Path $Out $(if ($Release) { "CommanderKit-$version" } else { 'CommanderKit' })
 # Refuse to replace a pack that is in use: deleting it half-way would leave it broken
 $running = Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith("$dest\", 'OrdinalIgnoreCase') }
 if ($running) {
@@ -141,26 +141,26 @@ function Copy-Tree([string] $Source, [string] $Target, [string[]] $Options) {
 if ($Release) {
   # Configuration and manifest only: no third-party files
   Copy-Tree "$Pack\conf" "$dest\conf" @()
-  Copy-Tree $Pack $dest @('*.BAR', 'TCPowerPack.ini.sample')
+  Copy-Tree $Pack $dest @('*.BAR', 'CommanderKit.ini.sample')
   Copy-Tree "$Pack\plugins" "$dest\plugins" @('plugins.json')
   Copy-Tree $PSScriptRoot "$dest\scripts" @('fetch-plugins.ps1')
   New-Item -ItemType Directory -Force "$dest\totalcmd" | Out-Null
   "Install or copy Total Commander here (TOTALCMD64.EXE, TOTALCMD.EXE and their files).`r`n" |
     Set-Content "$dest\totalcmd\PUT TOTAL COMMANDER HERE.txt" -Encoding ASCII
   @"
-TC PowerPack $version - portable launcher for Total Commander 32/64-bit
+CommanderKit $version - portable Total Commander pack, 32/64-bit
 
 1. Install or copy Total Commander into the totalcmd folder.
    Get it from https://www.ghisler.com
 2. Download the plugins (PowerShell):
      powershell -ExecutionPolicy Bypass -File scripts\fetch-plugins.ps1
 3. Optional: put your wincmd.key licence file in this folder (not in totalcmd).
-4. Start TCPowerPack.exe. /32 or /64 picks the version; see TCPowerPack.ini.sample.
+4. Start CommanderKit.exe. /32 or /64 picks the version; see CommanderKit.ini.sample.
 
 To update Total Commander: delete everything in totalcmd and copy the new version in.
 Settings, plugins and tools are outside totalcmd and stay as they are.
 
-Launcher source and licence (MIT): https://github.com/onedsol/TCPowerPack
+Launcher source and licence (MIT): https://github.com/onedsol/CommanderKit
 Total Commander is shareware by Christian Ghisler. Plugins belong to their authors.
 "@ -replace "`r?`n", "`r`n" | Set-Content "$dest\README.txt" -Encoding ASCII
 } else {

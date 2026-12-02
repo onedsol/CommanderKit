@@ -1,5 +1,5 @@
 {
-    "$comment":  "Plugins downloaded by scripts/fetch-plugins.ps1 into pack/. Every other plugin in pack/conf/pp_conf.ini is copied from an existing PowerPack by scripts/import-legacy.ps1. Status and research: docs/plugins-64bit.md.",
+    "$comment":  "Plugins downloaded by scripts/fetch-plugins.ps1 into pack/. Every other plugin in pack/conf/wincmd.ini is copied from an existing pack by scripts/import-legacy.ps1. Status and research: docs/plugins-64bit.md.",
     "plugins":  [
                     {
                         "name":  "Exif",
@@ -151,7 +151,7 @@
                         "sha256":  "e9bb00bbc664ad33c12a8561eeb8c282465f3ba273f5428f346332d12bb10f01",
                         "size":  1058014,
                         "target":  "plugins/wfx/services2",
-                        "note":  "New plugin; replaces Services.wfx. Register it in pp_conf.ini after it is unpacked."
+                        "note":  "New plugin; replaces Services.wfx. Register it in wincmd.ini after it is unpacked."
                     }
                 ]
 }

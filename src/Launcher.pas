@@ -1,17 +1,20 @@
 unit Launcher;
 
-{ Portable replacement for TCPowerPack.exe 1.6 (BuKoX).
+{ CommanderKit launcher: starts Total Commander with the pack's configuration.
 
-  The original launcher read allUsersInstall from the registry, kept per-user configs in
-  %APPDATA%\TC PowerPack\ and always ran the 32-bit totalcmd.exe. This version is
-  portable only: it reads no registry and writes nothing outside its own folder. Every
-  path is worked out at start-up from where the exe sits, so the folder can be copied
-  anywhere.
+  CommanderKit is inspired by and based on TC PowerPack 1.6 (2006) by Adam Bukowinski
+  [BuKoX], and this launcher replaces its TCPowerPack.exe. That launcher read
+  allUsersInstall from the registry, kept per-user configs in %APPDATA%\TC PowerPack\ and
+  always ran the 32-bit totalcmd.exe. This one is portable only: it reads no registry and
+  writes nothing outside its own folder. Every path is worked out at start-up from where
+  the exe sits, so the folder can be copied anywhere.
 
   It is built as Win32 so it runs on every Windows, and picks the Total Commander that
   matches the system: TOTALCMD64.EXE on 64-bit Windows (x64 or ARM64), TOTALCMD.EXE on
   32-bit Windows. It runs
-    <exe> /I="<dir>\conf\pp_conf.ini" /F="<dir>\conf\pp_ftp.ini" <params>
+    <exe> /I="<dir>\conf\wincmd.ini" /F="<dir>\conf\wcx_ftp.ini" <params>
+  A pack converted from TC PowerPack keeps working: when conf\wincmd.ini is missing,
+  conf\pp_conf.ini and conf\pp_ftp.ini are used.
 
   Choice of exe, first match wins:
     1. /32 or /64 as the first parameter (removed before passing the rest on)
@@ -23,12 +26,13 @@ unit Launcher;
   Total Commander is looked for in the totalcmd\ subfolder first (TCDir= in the ini
   overrides), then next to the launcher. Nothing of the pack lives in totalcmd\, so it can
   be emptied and replaced by a new Total Commander version. For that:
-    - TCPP_ROOT is set to the launcher folder; the configuration refers to the pack's
-      plugins, skins and tools as %TCPP_ROOT%\..., since %COMMANDER_PATH% is totalcmd\
+    - COMMANDERKIT_ROOT is set to the launcher folder; the configuration refers to the
+      pack's plugins, skins and tools as %COMMANDERKIT_ROOT%\..., since %COMMANDER_PATH%
+      is totalcmd\
     - wincmd.key is kept next to the launcher and copied into the Total Commander folder
       when it is missing or older there
 
-  Settings come from an ini file named after the exe (TCPowerPack.ini).
+  Settings come from an ini file named after the exe (CommanderKit.ini).
 
   The unit compiles with Delphi and with Free Pascal. It calls the Unicode (W) Windows
   functions directly and has its own small string helpers, because Free Pascal 3.2's
@@ -48,14 +52,16 @@ uses
   {$IFDEF FPC} Windows {$ELSE} Winapi.Windows {$ENDIF};
 
 const
-  AppTitle = 'TC PowerPack';
-  ConfFile = 'pp_conf.ini';
-  FtpFile = 'pp_ftp.ini';
+  AppTitle = 'CommanderKit';
+  ConfFile = 'wincmd.ini';
+  FtpFile = 'wcx_ftp.ini';
+  LegacyConfFile = 'pp_conf.ini';   // names used by TC PowerPack 1.6
+  LegacyFtpFile = 'pp_ftp.ini';
   Exe32 = 'TOTALCMD.EXE';
   Exe64 = 'TOTALCMD64.EXE';
   TCDirName = 'totalcmd';
   KeyFile = 'wincmd.key';
-  RootVar = 'TCPP_ROOT';
+  RootVar = 'COMMANDERKIT_ROOT';
   IniSection = 'Launcher';
   PathDelim = '\';
 
@@ -344,12 +350,12 @@ begin
     CopyFileW(PWideChar(Src), PWideChar(Dst), False);
 end;
 
-function StartTC(const Exe, ConfDir, Tail, WorkDir: string): Boolean;
+function StartTC(const Exe, ConfIni, FtpIni, Tail, WorkDir: string): Boolean;
 var
   CmdLine: string;
 begin
   SyncLicenseKey(WorkDir, ExtractFilePath(Exe));
-  CmdLine := '"' + Exe + '" /I="' + ConfDir + ConfFile + '" /F="' + ConfDir + FtpFile + '"';
+  CmdLine := '"' + Exe + '" /I="' + ConfIni + '" /F="' + FtpIni + '"';
   if Tail <> '' then
     CmdLine := CmdLine + ' ' + Tail;
   Result := StartProcess(Exe, CmdLine, WorkDir);
@@ -357,7 +363,8 @@ end;
 
 function Run: Integer;
 var
-  ExePath, IniFile, Dir, TCDir, ConfDir, Tail, Wanted, Primary, Fallback: string;
+  ExePath, IniFile, Dir, TCDir, ConfDir, ConfIni, FtpIni, Tail, Wanted, Primary,
+  Fallback: string;
   ExeSetting, ConfSetting, PlatformSetting, TCDirSetting: string;
   Switch: Integer;
   OS64, Want64: Boolean;
@@ -366,7 +373,7 @@ begin
   Result := 1;
   ExePath := ModuleFileName;
   Dir := ExtractFilePath(ExePath);
-  { Settings file named after the exe: TCPowerPack.exe reads TCPowerPack.ini }
+  { Settings file named after the exe: CommanderKit.exe reads CommanderKit.ini }
   IniFile := Copy(ExePath, 1, LastDelimiter(ExePath, '.') - 1) + '.ini';
 
   ExeSetting := ReadIni(IniFile, 'Exe', '');
@@ -374,6 +381,14 @@ begin
   PlatformSetting := ReadIni(IniFile, 'Platform', 'auto');
   TCDirSetting := ReadIni(IniFile, 'TCDir', '');
   ConfDir := IncludeTrailingPathDelimiter(ResolvePath(Dir, ConfSetting));
+  ConfIni := ConfDir + ConfFile;
+  FtpIni := ConfDir + FtpFile;
+  { A pack converted from TC PowerPack 1.6 still has pp_conf.ini / pp_ftp.ini }
+  if not FileExists(ConfIni) and FileExists(ConfDir + LegacyConfFile) then
+  begin
+    ConfIni := ConfDir + LegacyConfFile;
+    FtpIni := ConfDir + LegacyFtpFile;
+  end;
   TCDir := FindTCDir(Dir, TCDirSetting);
   { Inherited by Total Commander and its plugins }
   SetEnvironmentVariableW(RootVar, PWideChar(ExcludeTrailingPathDelimiter(Dir)));
@@ -421,13 +436,13 @@ begin
     Exit;
   end;
 
-  if not StartTC(Primary, ConfDir, Tail, Dir) then
+  if not StartTC(Primary, ConfIni, FtpIni, Tail, Dir) then
   begin
     { e.g. /64 on 32-bit Windows, or x64 on ARM64 Windows 10 }
     Err := GetLastError;
     if ((Err = ErrorBadExeFormat) or (Err = ErrorExeMachineTypeMismatch)) and
       (Fallback <> '') and FileExists(Fallback) and
-      StartTC(Fallback, ConfDir, Tail, Dir) then
+      StartTC(Fallback, ConfIni, FtpIni, Tail, Dir) then
       Exit(0);
     ShowError('Cannot start ' + Primary + sLineBreak + SysErrorMessage(Err));
     Exit;

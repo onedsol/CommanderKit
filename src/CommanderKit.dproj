@@ -1,10 +1,10 @@
 ﻿<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
     <PropertyGroup>
         <ProjectGuid>{F6DAB9FB-1F57-4C75-A8A5-9B933E21A17D}</ProjectGuid>
-        <MainSource>TCPowerPack.dpr</MainSource>
+        <MainSource>CommanderKit.dpr</MainSource>
         <Base>True</Base>
         <Config Condition="'$(Config)'==''">Release</Config>
-        <ProjectName Condition="'$(ProjectName)'==''">TCPowerPack</ProjectName>
+        <ProjectName Condition="'$(ProjectName)'==''">CommanderKit</ProjectName>
         <TargetedPlatforms>1</TargetedPlatforms>
         <AppType>Application</AppType>
         <FrameworkType>None</FrameworkType>
@@ -30,7 +30,7 @@
         <Base>true</Base>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Base)'!=''">
-        <SanitizedProjectName>TCPowerPack</SanitizedProjectName>
+        <SanitizedProjectName>CommanderKit</SanitizedProjectName>
         <DCC_ExeOutput>..\build\$(Platform)\$(Config)</DCC_ExeOutput>
         <DCC_DcuOutput>..\build\$(Platform)\$(Config)\dcu</DCC_DcuOutput>
         <DCC_Namespace>Winapi;System;System.Win;$(DCC_Namespace)</DCC_Namespace>
@@ -63,8 +63,8 @@
         <DelphiCompile Include="$(MainSource)">
             <MainSource>MainSource</MainSource>
         </DelphiCompile>
-        <RcCompile Include="TCPowerPack.rc">
-            <Form>TCPowerPack.res</Form>
+        <RcCompile Include="CommanderKit.rc">
+            <Form>CommanderKit.res</Form>
         </RcCompile>
         <DCCReference Include="Launcher.pas"/>
         <BuildConfiguration Include="Base">
@@ -85,7 +85,7 @@
         <BorlandProject>
             <Delphi.Personality>
                 <Source>
-                    <Source Name="MainSource">TCPowerPack.dpr</Source>
+                    <Source Name="MainSource">CommanderKit.dpr</Source>
                 </Source>
             </Delphi.Personality>
             <Platforms>

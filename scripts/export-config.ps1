@@ -1,19 +1,22 @@
 <#
 .SYNOPSIS
-  Copies the shareable PowerPack settings from a working pack into pack\, with personal data removed.
+  Copies the shareable settings from a working pack into pack\, with personal data removed.
 
 .DESCRIPTION
-  Reads conf\*.ini and the *.BAR files of a working TC PowerPack folder and writes clean
-  defaults to pack\conf and pack\ in this repository:
-    - pp_conf.ini: drops history, window positions, tabs and caches, the panel paths, the
-      personal directory menu, and the plugins that are obsolete or built into TC 11;
-      renumbers the Lister and Content plugin lists.
-    - pp_ftp.ini: keeps the general settings and the public sample connection only.
-    - Plugin settings that hold no personal data are copied unchanged.
+  Reads conf\*.ini and the *.BAR files of a working CommanderKit pack, or of a TC PowerPack 1.6
+  folder, and writes clean defaults to pack\conf and pack\ in this repository:
+    - wincmd.ini (from wincmd.ini or TC PowerPack's pp_conf.ini): drops history, window
+      positions, tabs and caches, the panel paths, the personal directory menu, and the
+      plugins that are obsolete or built into TC 11; renumbers the Lister and Content plugin
+      lists.
+    - wcx_ftp.ini (from wcx_ftp.ini or pp_ftp.ini): keeps the general settings and the public
+      sample connection only.
+    - Plugin settings that hold no personal data are copied.
+  Paths to the pack's own files become %COMMANDERKIT_ROOT%\..., set by the launcher.
   Files are written in the source's ANSI code page (Windows-1252), as Total Commander expects.
 
 .EXAMPLE
-  .\scripts\export-config.ps1 -From "$env:USERPROFILE\Desktop\TC PowerPack"
+  .\scripts\export-config.ps1 -From "$env:USERPROFILE\Desktop\CommanderKit"
 #>
 param(
   [Parameter(Mandatory)] [string] $From,
@@ -58,8 +61,9 @@ $genericDirMenu = @(
   'menu4=Program Files', 'cmd4=cd %ProgramFiles%',
   'menu5=Temp', 'cmd5=cd %TEMP%',
   'menu6=-',
-  'menu7=TC PowerPack', 'cmd7=cd %COMMANDER_PATH%'
+  'menu7=CommanderKit', 'cmd7=cd %COMMANDERKIT_ROOT%'
 )
+$projectUrl = 'https://github.com/onedsol/CommanderKit'
 
 function Read-Ini([string] $Path) {
   # Ordered list of sections, each an ordered list of raw lines; '' holds lines before the first section
@@ -89,18 +93,26 @@ function Write-Ini($Sections, [string] $Path) {
 }
 
 # Total Commander lives in totalcmd\, so %COMMANDER_PATH% points there. Paths to the pack's own
-# files use %TCPP_ROOT%, which the launcher sets to the pack folder.
+# files use %COMMANDERKIT_ROOT%, which the launcher sets to the pack folder. %TCPP_ROOT% is the
+# name used before the project was renamed; TC PowerPack's config file names become TC's own.
 function Convert-PackPath([string] $Line) {
-  $Line = $Line -replace '(?i)%COMMANDER_PATH%\\+(plugins|skins|Tools|conf|temp|powerpack_)', '%TCPP_ROOT%\$1'
-  $Line -replace '(?i)^(cmd\d+=cd )%COMMANDER_PATH%\s*$', '$1%TCPP_ROOT%'
+  $Line = $Line -replace '(?i)%(COMMANDER_PATH|TCPP_ROOT)%\\+(plugins|skins|Tools|conf|temp)', '%COMMANDERKIT_ROOT%\$2'
+  $Line = $Line -replace '(?i)^(cmd\d+=cd )%(COMMANDER_PATH|TCPP_ROOT)%\s*$', '$1%COMMANDERKIT_ROOT%'
+  $Line -replace '(?i)\\pp_conf\.ini\b', '\wincmd.ini' -replace '(?i)\\pp_ftp\.ini\b', '\wcx_ftp.ini'
 }
 
 function Get-PluginFile([string] $Line) {
   if ($Line -match '(?i)([^\\,=]+\.(wcx|wlx|wfx|wdx))\s*$') { $Matches[1] }
 }
 
-# --- pp_conf.ini
-$conf = Read-Ini (Join-Path $From 'conf\pp_conf.ini')
+# Source file: a CommanderKit pack's name, or TC PowerPack 1.6's
+function Find-Source([string] $Name, [string] $LegacyName) {
+  foreach ($n in $Name, $LegacyName) { $p = Join-Path $From "conf\$n"; if (Test-Path $p) { return $p } }
+  throw "Neither conf\$Name nor conf\$LegacyName found in $From"
+}
+
+# --- wincmd.ini
+$conf = Read-Ini (Find-Source 'wincmd.ini' 'pp_conf.ini')
 $report = [Collections.Generic.List[string]]::new()
 foreach ($name in @($conf.Keys)) {
   if ($name -in $dropSections -or $name -match $dropSectionPattern) {
@@ -113,12 +125,14 @@ foreach ($name in @($conf.Keys)) {
 }
 $conf['DirMenu'] = [Collections.Generic.List[string]]$genericDirMenu
 
-# User menu: "TC PowerPack Info" shows this pack's own TCPowerPack.txt (made by build-pack.ps1)
-# instead of the 2006 powerpack_en.txt, and the home page is this project
+# User menu: the info entry shows this pack's own CommanderKit.txt (made by build-pack.ps1)
+# instead of TC PowerPack's powerpack_en.txt, and the home page is this project
 if ($conf.Contains('user')) {
   $conf['user'] = [Collections.Generic.List[string]]@($conf['user'] | ForEach-Object {
-    $_ -replace '(?i)%(COMMANDER_PATH|TCPP_ROOT)%\\+powerpack_(en|pl)\.txt\b', '%TCPP_ROOT%\TCPowerPack.txt' `
-       -replace '(?i)^(cmd\d+=)https?://totalcmd\.pl/powerpack/?\s*$', '$1https://github.com/onedsol/TCPowerPack' })
+    $_ -replace '(?i)%(COMMANDER_PATH|TCPP_ROOT|COMMANDERKIT_ROOT)%\\+(powerpack_(en|pl)|TCPowerPack)\.txt\b', '%COMMANDERKIT_ROOT%\CommanderKit.txt' `
+       -replace '(?i)^(cmd\d+=)https?://(totalcmd\.pl/powerpack|github\.com/onedsol/TCPowerPack)/?\s*$', "`${1}$projectUrl" `
+       -replace '(?i)^(menu\d+=)TC PowerPack HomePage\s*$', '$1CommanderKit home page' `
+       -replace '(?i)^(menu\d+=)TC PowerPack Info\s*$', '$1CommanderKit info' })
 }
 
 foreach ($name in $pluginSections) {
@@ -150,20 +164,20 @@ foreach ($name in $pluginSections) {
     $conf[$name] = $keep
   }
 }
-Write-Ini $conf (Join-Path $To 'conf\pp_conf.ini')
+Write-Ini $conf (Join-Path $To 'conf\wincmd.ini')
 
-# --- pp_ftp.ini: general settings and the public sample connection only
-$ftp = Read-Ini (Join-Path $From 'conf\pp_ftp.ini')
+# --- wcx_ftp.ini: general settings and the public sample connection only
+$ftp = Read-Ini (Find-Source 'wcx_ftp.ini' 'pp_ftp.ini')
 $cleanFtp = [ordered]@{ '' = [Collections.Generic.List[string]]::new() }
 if ($ftp.Contains('General')) {
   $cleanFtp['General'] = [Collections.Generic.List[string]]@($ftp['General'] |
-    Where-Object { $_ -notmatch '^e-mail=' } | ForEach-Object { $_ -replace '^LogFile=\.\\', 'LogFile=%TCPP_ROOT%\' })
+    Where-Object { $_ -notmatch '^e-mail=' } | ForEach-Object { $_ -replace '^LogFile=\.\\', 'LogFile=%COMMANDERKIT_ROOT%\' })
 }
 if ($ftp.Contains('default')) { $cleanFtp['default'] = $ftp['default'] }
 $cleanFtp['connections'] = [Collections.Generic.List[string]]@('1=ftp.icm.edu.pl')
 $cleanFtp['ftp.icm.edu.pl'] = [Collections.Generic.List[string]]@(
   'host=ftp.icm.edu.pl', 'username=anonymous', 'anonymous=1', 'pasvmode=1')
-Write-Ini $cleanFtp (Join-Path $To 'conf\pp_ftp.ini')
+Write-Ini $cleanFtp (Join-Path $To 'conf\wcx_ftp.ini')
 
 # --- plugin settings without personal data, and the text button bars
 foreach ($f in 'lsplugin.ini', 'ShellDetails.ini', 'DirSizeCalc.ini', '3dsmax.ini', 'Uninstaller64.ini') {
