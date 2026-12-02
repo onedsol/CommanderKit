@@ -276,7 +276,9 @@ only as 32-bit work when Total Commander is started with `/32`.
 
 To add or update a plugin in the manifest, add its download URL, target folder and the 64-bit
 file it must deliver (`expect`) to `pack\plugins\plugins.json` with an empty `sha256`, run
-`fetch-plugins.ps1 -Pin`, and add its entry to `pack\conf\wincmd.ini` if it is a new plugin.
+`fetch-plugins.ps1 -Pin`, and add its entry to `pack\conf\wincmd.ini` if it is a new plugin. For a
+plugin that takes the place of older ones, also give `file` (from its `pluginst.inf`) and
+`replaces` (the old file names): `export-config.ps1` then points their entries to it.
 Packages come from ghisler.com and the authors' sites (pinned) and from totalcmd.net (pinned
 by you with `-Pin`, as they are community uploads).
 

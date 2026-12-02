@@ -73,6 +73,28 @@ foreach ($f in 'Tools\notepad2.exe', 'Tools\Notepad2.txt') {
   if ((Test-Path $src) -and -not (Test-Path $dst)) { Copy-Item $src $dst }
 }
 
+# Remove plugin folders nothing refers to any more (plugins removed or replaced), so builds do
+# not carry them: kept are folders the config points to and targets of the plugin manifest
+$manifestDirs = @()
+$manifestFile = Join-Path $To 'plugins\plugins.json'
+if (Test-Path $manifestFile) {
+  foreach ($p in (Get-Content $manifestFile -Raw | ConvertFrom-Json).plugins) {
+    $t = $p.target -replace '/', '\'
+    if ($p.nested) { foreach ($n in $p.nested.PSObject.Properties) { $manifestDirs += (Join-Path $t $n.Value) -replace '\\\.$', '' } } else { $manifestDirs += $t }
+  }
+}
+$manifestDirs = @($manifestDirs | ForEach-Object { $_.TrimEnd('\').ToLower() })
+$keepDirs = @($dirs | ForEach-Object { $_.TrimEnd('\').ToLower() }) + $manifestDirs
+$pruned = foreach ($d in Get-ChildItem (Join-Path $To 'plugins') -Directory | ForEach-Object { Get-ChildItem $_.FullName -Directory }) {
+  $rel = $d.FullName.Substring($To.Length + 1).ToLower()
+  if ($keepDirs | Where-Object { $_ -eq $rel -or $_.StartsWith("$rel\") }) { continue }
+  Remove-Item $d.FullName -Recurse -Force; $rel
+}
+
+# Folders the manifest provides (fetch-plugins.ps1) are not expected in the old pack
+$missing = @($missing | Where-Object { $_.ToLower() -notin $manifestDirs })
+
 "Plugin folders copied: $copied of $($dirs.Count)"
+if ($pruned) { "Removed $(@($pruned).Count) plugin folders nothing refers to: $($pruned -join ', ')" }
 if ($missing) { "Not found in ${From}:"; $missing | ForEach-Object { "  $_" } }
 exit 0   # robocopy leaves 1 ("files copied") in $LASTEXITCODE

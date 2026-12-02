@@ -5,6 +5,26 @@ All notable changes to CommanderKit. The version is in `VERSION`; change it with
 
 ## [Unreleased]
 
+### Added
+- 22 replacement plugins (32+64-bit, from totalcmd.net, pinned and Defender-scanned) take the place
+  of abandoned 32-bit ones: CudaLister (SynWrite listers), WLX Edge Viewer (IEView), TCOfficeView
+  (excellence, ListDoc, office), DBFViewer (BaseView, cdbfview), csvtab, EMLView, Audio Tag View
+  (Media Factory), OpenOffice Simple Viewer, Fontarium (TTFViewer), DirSizeCalc Charts
+  (VisualDirSize), MediaInfo (AudioInfo), Environment Variables Ex, EvtList (EventNT),
+  NTFS FileStreams (ntfs4tc), Plugins (PluginManager), RSS Reader, Startups (StartupGuard),
+  VirtualPanel (TempPanel), wfx_iOS (T-PoT), TC Wiper (Wipe), CD track (CD-Ripper) and
+  decRegWCX (WCReg). 74 of the 93 configured plugins now have a 64-bit version.
+
+### Changed
+- `export-config.ps1` registers replacements from the manifest's `replaces` and `file`: lister and
+  content entries keep the old detect string (merged entries get none), packers keep their flags,
+  and a file system plugin listed twice keeps one entry.
+- `import-legacy.ps1` removes plugin folders that neither the configuration nor the manifest
+  refers to.
+
+### Removed
+- AceHelper and ext2fs: the PROC task manager and DiskInternals Reader cover them.
+
 ## [1.3.0] - 2026-12-02
 
 ### Added

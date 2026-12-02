@@ -367,6 +367,341 @@
                         "target":  "plugins/wlx/Office2007",
                         "expect":  "Office2007.wlx64",
                         "source":  "totalcmd.net"
+                    },
+                    {
+                        "name":  "CudaLister",
+                        "version":  "1.8.6",
+                        "url":  "https://totalcmd.net/download/CudaLister/main",
+                        "sha256":  "47282c2c8ef90286f4e96df8eb4c5afc5b826a82ac6fd063012efff7c94c60cf",
+                        "size":  4920326,
+                        "target":  "plugins/wlx/CudaLister",
+                        "expect":  "cudalister.wlx64",
+                        "source":  "totalcmd.net",
+                        "type":  "wlx",
+                        "replaces":  [
+                                         "Syn2.wlx",
+                                         "SynPlus.wlx",
+                                         "SynUs.wlx"
+                                     ],
+                        "file":  "cudalister.wlx"
+                    },
+                    {
+                        "name":  "WLX Edge Viewer",
+                        "version":  "1.2.11",
+                        "url":  "https://totalcmd.net/download/wlx-edge-viewer/main",
+                        "sha256":  "1ab56c88fc2decd1304797c5de81663b27fbe20514fabf10d40620b894bdaf80",
+                        "size":  4149477,
+                        "target":  "plugins/wlx/EdgeViewer",
+                        "expect":  "EdgeViewer.wlx64",
+                        "source":  "totalcmd.net",
+                        "type":  "wlx",
+                        "replaces":  [
+                                         "ieview.wlx"
+                                     ],
+                        "file":  "EdgeViewer.wlx"
+                    },
+                    {
+                        "name":  "TCOfficeView",
+                        "version":  "2.4.1",
+                        "url":  "https://totalcmd.net/download/tcofficeview/main",
+                        "sha256":  "a4c6b591c62a69c80956c6219528cef2c9b31f718fdacbeebb4ad5ca89ab3104",
+                        "size":  606558,
+                        "target":  "plugins/wlx/TCOfficeView",
+                        "expect":  "TCOfficeView.wlx64",
+                        "source":  "totalcmd.net",
+                        "type":  "wlx",
+                        "replaces":  [
+                                         "excellence.wlx",
+                                         "listdoc.wlx",
+                                         "office.wlx"
+                                     ],
+                        "file":  "TCOfficeView.wlx"
+                    },
+                    {
+                        "name":  "DBFViewer",
+                        "version":  "1.4.2",
+                        "url":  "https://totalcmd.net/download/dbfviewer/main",
+                        "sha256":  "84332dfbaa2bb035f5bcc5b1bb5fcea23e552a95a965185b84eada0874fc7f95",
+                        "size":  5386166,
+                        "target":  "plugins/wlx/DBFViewer",
+                        "expect":  "DBFViewer.wlx64",
+                        "source":  "totalcmd.net",
+                        "type":  "wlx",
+                        "replaces":  [
+                                         "BaseView.wlx",
+                                         "CDBFVIEW.WLX"
+                                     ],
+                        "file":  "DBFViewer.wlx"
+                    },
+                    {
+                        "name":  "csvtab",
+                        "version":  "2.1.3.1",
+                        "url":  "https://totalcmd.net/download/tc-csvtab/main",
+                        "sha256":  "16d0d637ad91da38e121e01a1b470a0f953cf1312abb9a0ca06699842e4cc7c8",
+                        "size":  474157,
+                        "target":  "plugins/wlx/csvtab",
+                        "expect":  "csvtab.wlx64",
+                        "source":  "totalcmd.net",
+                        "type":  "wlx",
+                        "replaces":  [
+                                         "wlx_csv.wlx"
+                                     ],
+                        "file":  "csvtab.wlx"
+                    },
+                    {
+                        "name":  "EMLView",
+                        "version":  "1.2.7.1",
+                        "url":  "https://totalcmd.net/download/eml_view/main",
+                        "sha256":  "000d050293c8abd96e0c815c68a605345d4bdd249de32a033d0fdea9b26beeef",
+                        "size":  1517791,
+                        "target":  "plugins/wlx/EMLView",
+                        "expect":  "EMLView.wlx64",
+                        "source":  "totalcmd.net",
+                        "type":  "wlx",
+                        "replaces":  [
+                                         "wlx_eml.wlx"
+                                     ],
+                        "file":  "EMLView.wlx"
+                    },
+                    {
+                        "name":  "Audio Tag View",
+                        "version":  "1.6.2",
+                        "url":  "https://totalcmd.net/download/audiotagview/main",
+                        "sha256":  "ee77e658cd0b537c5e527ba5952f1e738ac74b1d1f364604af212d163c0b7aed",
+                        "size":  2652444,
+                        "target":  "plugins/wlx/AudioTagView",
+                        "expect":  "AudioTagView.wlx64",
+                        "source":  "totalcmd.net",
+                        "type":  "wlx",
+                        "replaces":  [
+                                         "factory.wlx"
+                                     ],
+                        "file":  "AudioTagView.wlx"
+                    },
+                    {
+                        "name":  "OpenOffice Simple Viewer",
+                        "version":  "1.2.0",
+                        "url":  "https://totalcmd.net/download/OOSimpleViewer/main",
+                        "sha256":  "b5160f63afd3a93c1a34ff8ceca05c197fdb75e4ab137ddb776a9ff22f9fc366",
+                        "size":  1553218,
+                        "target":  "plugins/wlx/OOSimpleViewer",
+                        "expect":  "OOView.wlx64",
+                        "source":  "totalcmd.net",
+                        "type":  "wlx",
+                        "replaces":  [
+                                         "OOView.wlx"
+                                     ],
+                        "file":  "OOView.wlx"
+                    },
+                    {
+                        "name":  "Fontarium",
+                        "version":  "1.10.1",
+                        "url":  "https://totalcmd.net/download/fontarium/main",
+                        "sha256":  "00b0148e00656ff0253721f5ab27734b9805856f09bee2d5f72c9da997f41a19",
+                        "size":  947876,
+                        "target":  "plugins/wlx/Fontarium",
+                        "expect":  "Fontarium.wlx64",
+                        "source":  "totalcmd.net",
+                        "type":  "wlx",
+                        "replaces":  [
+                                         "TTFViewer.wlx"
+                                     ],
+                        "file":  "Fontarium.wlx"
+                    },
+                    {
+                        "name":  "DirSizeCalc Charts",
+                        "version":  "1.10",
+                        "url":  "https://totalcmd.net/download/dirsizecalc_charts/main",
+                        "sha256":  "d2b2b4573448b2b1b594afdb1c8485b96752077a62cab2261a6a7ef0a5d0f6d6",
+                        "size":  444180,
+                        "target":  "plugins/wlx/DirSizeCalcCharts",
+                        "expect":  "DirSizeCalcCharts.wlx64",
+                        "source":  "totalcmd.net",
+                        "type":  "wlx",
+                        "replaces":  [
+                                         "visualdirsize.wlx"
+                                     ],
+                        "file":  "DirSizeCalcCharts.wlx"
+                    },
+                    {
+                        "name":  "MediaInfo",
+                        "version":  "26.10",
+                        "url":  "https://totalcmd.net/download/mediainfo64/main",
+                        "sha256":  "c4b9f1f58273f578edccb5f9c2c9300e99604986b772b184b4fab0db6cfa7ecf",
+                        "size":  5169562,
+                        "target":  "plugins/wdx/MediaInfo",
+                        "expect":  "mediainfo.wdx64",
+                        "source":  "totalcmd.net",
+                        "type":  "wdx",
+                        "replaces":  [
+                                         "AudioInfo.wdx"
+                                     ],
+                        "file":  "mediainfo.wdx"
+                    },
+                    {
+                        "name":  "Environment Variables Ex",
+                        "version":  "2.0",
+                        "url":  "https://totalcmd.net/download/envvars2/main",
+                        "sha256":  "ff8ebce1a6e3fee8be8f02dc7b12253451370de83afa8111ceb341ff131f4870",
+                        "size":  459631,
+                        "target":  "plugins/wfx/EnvVarsEx",
+                        "expect":  "envvars.wfx64",
+                        "source":  "totalcmd.net",
+                        "type":  "wfx",
+                        "replaces":  [
+                                         "envvar.wfx"
+                                     ],
+                        "file":  "envvars.wfx"
+                    },
+                    {
+                        "name":  "EvtList",
+                        "version":  "0.9.1",
+                        "url":  "https://totalcmd.net/download/EvtList/main",
+                        "sha256":  "66dd6dc360038ae77817f5e38b4c9f33e08959d7a5a71e629f54e9d8d88edf2a",
+                        "size":  400493,
+                        "target":  "plugins/wfx/EvtList",
+                        "expect":  "EvtList.wfx64",
+                        "source":  "totalcmd.net",
+                        "type":  "wfx",
+                        "replaces":  [
+                                         "EventNT.wfx"
+                                     ],
+                        "file":  "EvtList.wfx"
+                    },
+                    {
+                        "name":  "NTFS FileStreams",
+                        "version":  "2.0.6b",
+                        "url":  "https://totalcmd.net/download/NTFSFileStreams2/main",
+                        "sha256":  "80edb0567d5e2046834918ee2d3a22ed09d773b3074f8c69648b89511963fab0",
+                        "size":  1769701,
+                        "target":  "plugins/wfx/NTFSFileStreams",
+                        "expect":  "wfx_FileStreams.wfx64",
+                        "source":  "totalcmd.net",
+                        "type":  "wfx",
+                        "replaces":  [
+                                         "ntfsfs.wfx"
+                                     ],
+                        "file":  "wfx_FileStreams.wfx"
+                    },
+                    {
+                        "name":  "Plugins",
+                        "version":  "1.8.3",
+                        "url":  "https://totalcmd.net/download/plugins/main",
+                        "sha256":  "556ac9a0828cd82a380ccc886677636331e0981cb31228434783823580ad04ce",
+                        "size":  650450,
+                        "target":  "plugins/wfx/Plugins",
+                        "expect":  "Plugins.wfx64",
+                        "source":  "totalcmd.net",
+                        "type":  "wfx",
+                        "replaces":  [
+                                         "PluginManager.wfx"
+                                     ],
+                        "file":  "Plugins.wfx"
+                    },
+                    {
+                        "name":  "RSS Reader",
+                        "version":  "1.0.7",
+                        "url":  "https://totalcmd.net/download/wfx_rss/main",
+                        "sha256":  "9c393319fe4dbc1c30276117e68c74210fa3dd81e19ce85999e20daffaf61184",
+                        "size":  320315,
+                        "target":  "plugins/wfx/RSSReader",
+                        "expect":  "rss_reader.wfx64",
+                        "source":  "totalcmd.net",
+                        "type":  "wfx",
+                        "replaces":  [
+                                         "wfx_rss.wfx"
+                                     ],
+                        "file":  "rss_reader.wfx"
+                    },
+                    {
+                        "name":  "Startups",
+                        "version":  "0.4.0",
+                        "url":  "https://totalcmd.net/download/Startups/main",
+                        "sha256":  "78c5c98b60b5bee3cc9b356c5e080893af38da1ea7182d3fe1dcab167c3a1e10",
+                        "size":  1127910,
+                        "target":  "plugins/wfx/Startups",
+                        "expect":  "Startups.wfx64",
+                        "source":  "totalcmd.net",
+                        "type":  "wfx",
+                        "replaces":  [
+                                         "StartupGuard.wfx"
+                                     ],
+                        "file":  "Startups.wfx"
+                    },
+                    {
+                        "name":  "VirtualPanel",
+                        "version":  "2.0.7",
+                        "url":  "https://totalcmd.net/download/virtualpanel/main",
+                        "sha256":  "91b8124de37537114cf719a31b974d364c0a878fa24f50431083394a1ce170b1",
+                        "size":  172347,
+                        "target":  "plugins/wfx/VirtualPanel",
+                        "expect":  "VirtualPanel.wfx64",
+                        "source":  "totalcmd.net",
+                        "type":  "wfx",
+                        "replaces":  [
+                                         "TempPanel.wfx"
+                                     ],
+                        "file":  "VirtualPanel.wfx"
+                    },
+                    {
+                        "name":  "wfx_iOS",
+                        "version":  "1.3",
+                        "url":  "https://totalcmd.net/download/wfx_iOS/main",
+                        "sha256":  "a78d7ad8c3902418096346a8d87f00400038a4fcfb4d17af410547457ec2d3a0",
+                        "size":  1530509,
+                        "target":  "plugins/wfx/iOS",
+                        "expect":  "wfx_iOS.wfx64",
+                        "source":  "totalcmd.net",
+                        "type":  "wfx",
+                        "replaces":  [
+                                         "T-PoT.wfx"
+                                     ],
+                        "file":  "wfx_iOS.wfx"
+                    },
+                    {
+                        "name":  "TC Wiper",
+                        "version":  "1.0.2 beta",
+                        "url":  "https://totalcmd.net/download/tc_wiper/main",
+                        "sha256":  "dc47cd918e5bb12e872db58dd9ba2b63857a7371518c00dd43d9f53eddbb1aeb",
+                        "size":  330811,
+                        "target":  "plugins/wfx/TCWiper",
+                        "expect":  "TCWiper.wfx64",
+                        "source":  "totalcmd.net",
+                        "type":  "wfx",
+                        "replaces":  [
+                                         "wipe.wfx"
+                                     ],
+                        "file":  "TCWiper.wfx"
+                    },
+                    {
+                        "name":  "CD track",
+                        "version":  "1.0.1.11",
+                        "url":  "https://totalcmd.net/download/tc-cd/main",
+                        "sha256":  "6df0109f7cd5901a05358656e2cf8160c2103b7f48217eca3d5c3bdd1f25f202",
+                        "size":  816650,
+                        "target":  "plugins/wfx/CDtrack",
+                        "expect":  "cdtrack.wfx64",
+                        "source":  "totalcmd.net",
+                        "type":  "wfx",
+                        "replaces":  [
+                                         "Ripper.wfx"
+                                     ],
+                        "file":  "cdtrack.wfx"
+                    },
+                    {
+                        "name":  "decRegWCX",
+                        "version":  "2014.07.07",
+                        "url":  "https://totalcmd.net/download/decReg/main",
+                        "sha256":  "808c9e82740149f942467f6a5e5fb7eddc99a5c5f5cad80ba5ff3701f1b3ca96",
+                        "size":  860255,
+                        "target":  "plugins/wcx/decReg",
+                        "expect":  "decRegWCX.wcx64",
+                        "source":  "totalcmd.net",
+                        "type":  "wcx",
+                        "replaces":  [
+                                         "WCReg.wcx"
+                                     ],
+                        "file":  "decRegWCX.wcx"
                     }
                 ]
 }

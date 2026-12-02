@@ -49,11 +49,20 @@ $removedPlugins = @(
   'flashview.wlx', 'SWFView.wlx', 'swflst.wlx', 'Playlist.wlx', 'arcview.wlx', 'tcCld.wlx',
   'dbx.wcx', 'dsp.wcx', 'Ppmd.wcx',
   'checksum.wcx', 'bzip2dll.wcx', '7zip.wcx', 'filesys.wdx',
-  'UnInstTC.wfx', 'wmdmplug.wfx', 'plugin_sftp.wfx'
+  'UnInstTC.wfx', 'wmdmplug.wfx', 'plugin_sftp.wfx',
+  'AceHelper.wfx', 'ex2fs.wfx'   # covered by PROC (task manager) and DiskInternals Reader
 )
-# Plugins replaced by a 64-bit successor in another folder (file name -> new path)
+# Plugins replaced by a 64-bit successor in another folder (old file name -> new path): Services2,
+# and every plugins.json entry with "replaces" (its "file" in its "target" folder)
 $replacedPlugins = @{
   'Services.wfx' = '%COMMANDERKIT_ROOT%\plugins\wfx\services2\Services2.wfx'
+}
+$manifestFile = Join-Path $To 'plugins\plugins.json'
+if (Test-Path $manifestFile) {
+  foreach ($p in (Get-Content $manifestFile -Raw | ConvertFrom-Json).plugins) {
+    if (-not $p.replaces -or -not $p.file) { continue }
+    foreach ($old in $p.replaces) { $replacedPlugins[$old] = "%COMMANDERKIT_ROOT%\$($p.target -replace '/', '\')\$($p.file)" }
+  }
 }
 $pluginSections = 'PackerPlugins', 'FileSystemPlugins', 'ListerPlugins', 'ContentPlugins'
 $numberedSections = 'ListerPlugins', 'ContentPlugins'
@@ -203,21 +212,57 @@ foreach ($name in $pluginSections) {
         $groups[$Matches[1]].Add($line)
       }
     }
-    $kept = [Collections.Generic.List[string]]::new(); $n = 0
+    # Replaced plugins point to their successor; when several old plugins have one successor
+    # (SynWrite's three listers -> CudaLister) they become one entry at the first one's place,
+    # with their detect strings combined (none if any of them had none: the plugin decides)
+    $entries = [Collections.Generic.List[object]]::new(); $byPath = @{}
     foreach ($idx in ($groups.Keys | Sort-Object { [int]$_ })) {
       $main = $groups[$idx] | Where-Object { $_ -match '^\d+=' } | Select-Object -First 1
-      if ($main -and (Get-PluginFile $main) -in $removedPlugins) { $report.Add("removed $name $(Get-PluginFile $main)"); continue }
-      foreach ($line in $groups[$idx]) { $kept.Add(($line -replace '^\d+', "$n")) }
+      if (-not $main) { continue }
+      $file = Get-PluginFile $main
+      if ($file -in $removedPlugins) { $report.Add("removed $name $file"); continue }
+      $path = $main -replace '^\d+=', ''
+      $detect = $groups[$idx] | Where-Object { $_ -match '^\d+_detect=' } | Select-Object -First 1 | ForEach-Object { $_ -replace '^\d+_detect=', '' }
+      $other = @($groups[$idx] | Where-Object { $_ -notmatch '^\d+=' -and $_ -notmatch '^\d+_detect=' } | ForEach-Object { $_ -replace '^\d+', '' })
+      if ($file -and $replacedPlugins.ContainsKey($file)) { $path = $replacedPlugins[$file]; $report.Add("replaced $name $file") }
+      if ($byPath.ContainsKey($path)) {
+        $e = $byPath[$path]; $e.Merged = $true
+        if ($detect) { $e.Detects.Add($detect) } else { $e.NoDetect = $true }
+        continue
+      }
+      $e = [pscustomobject]@{ Path = $path; Detects = [Collections.Generic.List[string]]::new(); NoDetect = -not $detect; Merged = $false; Other = $other }
+      if ($detect) { $e.Detects.Add($detect) }
+      $entries.Add($e); $byPath[$path] = $e
+    }
+    $kept = [Collections.Generic.List[string]]::new(); $n = 0
+    foreach ($e in $entries) {
+      $kept.Add("$n=$($e.Path)")
+      if (-not $e.Merged) {
+        # unchanged detect string, exactly as it was
+        if ($e.Detects.Count) { $kept.Add("${n}_detect=$($e.Detects[0])") }
+      } elseif (-not $e.NoDetect) {
+        # TC stores detect strings wrapped in one extra pair of quotes: unwrap, join, rewrap
+        $parts = foreach ($d in $e.Detects) { $d = $d.Trim(); if ($d.Length -ge 2 -and $d.StartsWith('"') -and $d.EndsWith('"')) { $d.Substring(1, $d.Length - 2) } else { $d } }
+        $kept.Add("${n}_detect=`"" + (($parts | ForEach-Object { "($_)" }) -join ' | ') + '"')
+      }
+      foreach ($o in $e.Other) { $kept.Add("$n$o") }
       $n++
     }
     $conf[$name] = $kept
   } else {
-    $keep = [Collections.Generic.List[string]]::new()
+    # Replaced plugins point to their successor (packers keep their "flags," prefix); a file
+    # system plugin listed under two names keeps only its first entry
+    $keep = [Collections.Generic.List[string]]::new(); $seenPath = @{}
     foreach ($line in $conf[$name]) {
       $file = Get-PluginFile $line
       if ($file -and $file -in $removedPlugins) { $report.Add("removed $name $file"); continue }
       if ($file -and $replacedPlugins.ContainsKey($file)) {
-        $line = ($line -replace '=.*$', '=') + $replacedPlugins[$file]; $report.Add("replaced $name $file")
+        $line = $line -replace '=((?:\d+,)?).*$', "=`${1}$($replacedPlugins[$file])"; $report.Add("replaced $name $file")
+        if ($name -eq 'FileSystemPlugins') {
+          $path = $line -replace '^[^=]*=', ''
+          if ($seenPath.ContainsKey($path)) { $report.Add("merged $name $file"); continue }
+          $seenPath[$path] = $true
+        }
       }
       $keep.Add($line)
     }
