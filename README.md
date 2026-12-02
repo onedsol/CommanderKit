@@ -206,7 +206,7 @@ Never publish a pack built with `-LicenseKey`.
 - **Every push to `master` and every pull request:** the release zip is kept as a build
   artifact on the run's page under Actions.
 - **A version tag publishes a release:**
-  1. `.\scripts\set-version.ps1 1.0.1`, rebuild the launcher, and commit.
+  1. `.\scripts\set-version.ps1 patch` (or `minor`, `major`), rebuild the launcher, and commit.
   2. Tag and push:
 
          git tag v1.0.1
