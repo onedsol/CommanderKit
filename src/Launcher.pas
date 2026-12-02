@@ -354,8 +354,10 @@ end;
 
   CommanderKit.exe /skin <name> applies skins\<name>\ to the configuration and (re)starts
   Total Commander: files.dll becomes the file icon library (IconLib), drives.dll the drive
-  icons (DriveLib), <name>.bar the button bar and the [colors] section of <name>.tpl the
-  panel colours. /skin default goes back to Total Commander's own icons and DEFAULT.BAR.
+  icons (DriveLib), <name>.bar the button bar, <name>-vertical.bar the vertical bar between
+  the panels (else the pack's VERTICAL.BAR) and the [colors] section of <name>.tpl the panel
+  colours. /skin default goes back to Total Commander's own icons, DEFAULT.BAR and
+  VERTICAL.BAR.
   Total Commander saves its settings when it closes, so a running copy is closed first. }
 
 const
@@ -555,6 +557,7 @@ begin
     WriteConf(ConfIni, 'Configuration', 'IconLib', '');
     WriteConf(ConfIni, 'Configuration', 'DriveLib', '');
     WriteConf(ConfIni, 'Buttonbar', 'Buttonbar', '%' + RootVar + '%\DEFAULT.BAR');
+    WriteConf(ConfIni, 'ButtonbarVertical', 'Buttonbar', '%' + RootVar + '%\VERTICAL.BAR');
     for I := 0 to High(DefaultColors) do
     begin
       Eq := Pos('=', DefaultColors[I]);
@@ -572,6 +575,10 @@ begin
     if FileExists(SkinDir + Skin + '.bar') then Value := Rel + Skin + '.bar'
     else Value := '%' + RootVar + '%\DEFAULT.BAR';
     WriteConf(ConfIni, 'Buttonbar', 'Buttonbar', Value);
+    { The vertical bar between the panels: <name>-vertical.bar, or the pack's VERTICAL.BAR }
+    if FileExists(SkinDir + Skin + '-vertical.bar') then Value := Rel + Skin + '-vertical.bar'
+    else Value := '%' + RootVar + '%\VERTICAL.BAR';
+    WriteConf(ConfIni, 'ButtonbarVertical', 'Buttonbar', Value);
     CopyColors(SkinDir + Skin + '.tpl', 'colors', ConfIni);
   end;
   Result := True;

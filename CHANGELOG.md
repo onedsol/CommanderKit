@@ -5,6 +5,21 @@ All notable changes to CommanderKit. The version is in `VERSION`; change it with
 
 ## [Unreleased]
 
+### Added
+- The vertical bar between the panels gets CommanderKit icons too (`commanderkit-vertical.bar`);
+  `/skin` switches it along with the top bar, and `/skin default` restores `VERTICAL.BAR`.
+- 18 totalcmd.net plugins in the manifest as 32+64-bit updates of installed ones (FileX, exeinfo,
+  Android ADB, DiskDirExtended, HLP, ICLRead, Total SQX, CHMDir, HTTP Browser, RamCopy, TConsole,
+  tcPhonebook, 3dsmax, FileInfo, ICLView, INI editor, mMedia, Office2007). They install once
+  pinned with `fetch-plugins.ps1 -Pin`, which scans each package with Windows Defender and
+  records its SHA-256.
+
+### Changed
+- `fetch-plugins.ps1` recognises zip, RAR and 7z packages by their contents and keeps the old
+  plugin when a package lacks the expected file.
+- The toolbar's "copy names to clipboard" button uses the clipboard icon; "copy" is the
+  vertical bar's Copy button (document_copy).
+
 ## [1.2.0] - 2026-12-02
 
 ### Added

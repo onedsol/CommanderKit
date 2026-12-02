@@ -185,6 +185,9 @@ $conf['Configuration'] = [Collections.Generic.List[string]]@($conf['Configuratio
 if (-not $conf.Contains('Buttonbar')) { $conf['Buttonbar'] = [Collections.Generic.List[string]]::new() }
 $conf['Buttonbar'] = [Collections.Generic.List[string]]@(@($conf['Buttonbar'] | Where-Object { $_ -notmatch '^Buttonbar=' }) +
   "Buttonbar=%COMMANDERKIT_ROOT%\skins\$baseSkin\$baseSkin.bar")
+# ...with its vertical bar (between the panels)...
+$conf['ButtonbarVertical'] = [Collections.Generic.List[string]]@(@($(if ($conf.Contains('ButtonbarVertical')) { $conf['ButtonbarVertical'] | Where-Object { $_ -notmatch '^Buttonbar=' } })) +
+  "Buttonbar=%COMMANDERKIT_ROOT%\skins\$baseSkin\$baseSkin-vertical.bar")
 # ...and shows the button bar, whatever the source pack had
 if (-not $conf.Contains('Layout')) { $conf['Layout'] = [Collections.Generic.List[string]]::new() }
 $conf['Layout'] = [Collections.Generic.List[string]]@(@($conf['Layout'] | Where-Object { $_ -notmatch '(?i)^ButtonBar=' }) + 'ButtonBar=1')

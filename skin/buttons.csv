@@ -15,5 +15,10 @@ cm_FtpNew,globe_add,Globe Add
 cm_SearchFor,search,Search
 cm_MultiRenameFiles,rename,Rename
 cm_FileSync,arrow_sync,Arrow Sync
-cm_CopyFullNamesToClip,copy,Copy
+cm_CopyFullNamesToClip,clipboard,Clipboard
 notepad.exe,notepad,Notepad
+cm_List,eye,Eye
+cm_Edit,edit,Edit
+cm_Copy,document_copy,Document Copy
+cm_RenMov,folder_arrow_right,Folder Arrow Right
+cm_MkDir,folder_add,Folder Add

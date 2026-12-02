@@ -1,5 +1,5 @@
 {
-    "$comment":  "Plugins downloaded by scripts/fetch-plugins.ps1 into pack/. Every other plugin in pack/conf/wincmd.ini is copied from an existing pack by scripts/import-legacy.ps1. Status and research: docs/plugins-64bit.md.",
+    "$comment":  "Plugins downloaded by scripts/fetch-plugins.ps1 into pack/. Entries with an empty sha256 are not installed until pinned: fetch-plugins.ps1 -Pin downloads them, scans them with Windows Defender and records their SHA-256 and size. \"expect\" names a file the package must contain. Every other plugin in pack/conf/wincmd.ini is copied from an existing pack by scripts/import-legacy.ps1. Status and research: docs/plugins-64bit.md.",
     "plugins":  [
                     {
                         "name":  "Exif",
@@ -152,6 +152,211 @@
                         "size":  1058014,
                         "target":  "plugins/wfx/services2",
                         "note":  "New plugin; replaces Services.wfx. Register it in wincmd.ini after it is unpacked."
+                    },
+                    {
+                        "name":  "FileX",
+                        "version":  "2.2",
+                        "url":  "https://totalcmd.net/download/FileX/main",
+                        "sha256":  "",
+                        "size":  0,
+                        "target":  "plugins/wdx/filex",
+                        "expect":  "filex.WDX64",
+                        "source":  "totalcmd.net"
+                    },
+                    {
+                        "name":  "exeinfo",
+                        "version":  "1.10",
+                        "url":  "https://totalcmd.net/download/wdx_exeinfo/main",
+                        "sha256":  "",
+                        "size":  0,
+                        "target":  "plugins/wdx/exeinfo",
+                        "expect":  "exeinfo.wdx64",
+                        "source":  "totalcmd.net"
+                    },
+                    {
+                        "name":  "Android ADB",
+                        "version":  "8.7",
+                        "url":  "https://totalcmd.net/download/android_adb/main",
+                        "sha256":  "",
+                        "size":  0,
+                        "target":  "plugins/wfx/ADBPlugin",
+                        "expect":  "ADBPlugin.wfx64",
+                        "source":  "totalcmd.net",
+                        "note":  "Forum reports of the x64 build crashing; installed 5.6 stays if this is not pinned."
+                    },
+                    {
+                        "name":  "DiskDirExtended (32-bit)",
+                        "version":  "1.68",
+                        "url":  "https://totalcmd.net/download/diskdir_extended/main",
+                        "sha256":  "",
+                        "size":  0,
+                        "target":  "plugins/wcx/diskdir",
+                        "expect":  "DiskDirExtended.wcx",
+                        "source":  "totalcmd.net"
+                    },
+                    {
+                        "name":  "DiskDirExtended (64-bit)",
+                        "version":  "1.68",
+                        "url":  "https://totalcmd.net/download/diskdir_extended/x64",
+                        "sha256":  "",
+                        "size":  0,
+                        "target":  "plugins/wcx/diskdir",
+                        "expect":  "DiskDirExtended.wcx64",
+                        "source":  "totalcmd.net",
+                        "note":  "The x64 build has no ISO support."
+                    },
+                    {
+                        "name":  "HLP",
+                        "version":  "1.0.2",
+                        "url":  "https://totalcmd.net/download/hlp/main",
+                        "sha256":  "",
+                        "size":  0,
+                        "target":  "plugins/wcx/HLP",
+                        "expect":  "hlp.wcx64",
+                        "source":  "totalcmd.net"
+                    },
+                    {
+                        "name":  "ICLRead",
+                        "version":  "1.5.4.4",
+                        "url":  "https://totalcmd.net/download/iclread/main",
+                        "sha256":  "",
+                        "size":  0,
+                        "target":  "plugins/wcx/icl",
+                        "expect":  "ICLRead.wcx64",
+                        "source":  "totalcmd.net"
+                    },
+                    {
+                        "name":  "Total SQX",
+                        "version":  "2.11",
+                        "url":  "https://totalcmd.net/download/totalsqx/main",
+                        "sha256":  "",
+                        "size":  0,
+                        "target":  "plugins/wcx/sqx",
+                        "expect":  "TotalSQX.wcx64",
+                        "source":  "totalcmd.net",
+                        "note":  "VirusTotal showed 3/62 detections on totalcmd.net (likely false positives); Defender scans it when pinning."
+                    },
+                    {
+                        "name":  "CHMDir",
+                        "version":  "0.41",
+                        "url":  "https://totalcmd.net/download/chmdir/main",
+                        "sha256":  "",
+                        "size":  0,
+                        "target":  "plugins/wcx/chm",
+                        "expect":  "CHMDir.wcx64",
+                        "source":  "totalcmd.net",
+                        "note":  "The x64 build is unsafe for packing or deleting; use it to read CHM files only."
+                    },
+                    {
+                        "name":  "HTTP Browser",
+                        "version":  "1.3.1.1",
+                        "url":  "https://totalcmd.net/download/http2/main",
+                        "sha256":  "",
+                        "size":  0,
+                        "target":  "plugins/wfx/httpbrowser",
+                        "expect":  "httpbrowser.wfx64",
+                        "source":  "totalcmd.net",
+                        "note":  "Progman13 build based on Fabio Chelly\u0027s plugin."
+                    },
+                    {
+                        "name":  "RamCopy",
+                        "version":  "1.3.1.1",
+                        "url":  "https://totalcmd.net/download/RamCopy2/main",
+                        "sha256":  "",
+                        "size":  0,
+                        "target":  "plugins/wfx/ramcopy",
+                        "expect":  "RamCopy.wfx64",
+                        "source":  "totalcmd.net"
+                    },
+                    {
+                        "name":  "TConsole",
+                        "version":  "2.7",
+                        "url":  "https://totalcmd.net/download/tconsole/main",
+                        "sha256":  "",
+                        "size":  0,
+                        "target":  "plugins/wfx/tConsole",
+                        "expect":  "TConsole.wfx64",
+                        "source":  "totalcmd.net"
+                    },
+                    {
+                        "name":  "tcPhonebook (32-bit)",
+                        "version":  "0.9.5.2",
+                        "url":  "https://totalcmd.net/download/tcPhonebook/main",
+                        "sha256":  "",
+                        "size":  0,
+                        "target":  "plugins/wfx/tcPhonebook",
+                        "expect":  "tcPhonebook.wfx",
+                        "source":  "totalcmd.net"
+                    },
+                    {
+                        "name":  "tcPhonebook (64-bit)",
+                        "version":  "0.9.5.2",
+                        "url":  "https://totalcmd.net/download/tcPhonebook/x64",
+                        "sha256":  "",
+                        "size":  0,
+                        "target":  "plugins/wfx/tcPhonebook",
+                        "expect":  "tcPhonebook.wfx64",
+                        "source":  "totalcmd.net"
+                    },
+                    {
+                        "name":  "3dsmax",
+                        "version":  "1.3.0.1",
+                        "url":  "https://totalcmd.net/download/3dsmaxwlx/main",
+                        "sha256":  "",
+                        "size":  0,
+                        "target":  "plugins/wlx/3dsMax",
+                        "expect":  "3dsmax.wlx64",
+                        "source":  "totalcmd.net"
+                    },
+                    {
+                        "name":  "FileInfo",
+                        "version":  "2.23",
+                        "url":  "https://totalcmd.net/download/fileinfo/main",
+                        "sha256":  "",
+                        "size":  0,
+                        "target":  "plugins/wlx/fileinfo",
+                        "expect":  "fileinfo.wlx64",
+                        "source":  "totalcmd.net"
+                    },
+                    {
+                        "name":  "ICLView",
+                        "version":  "2023-03-25",
+                        "url":  "https://totalcmd.net/download/iclview/main",
+                        "sha256":  "",
+                        "size":  0,
+                        "target":  "plugins/wlx/ICLView",
+                        "expect":  "ICLView.wlx64",
+                        "source":  "totalcmd.net"
+                    },
+                    {
+                        "name":  "INI editor",
+                        "version":  "2.0",
+                        "url":  "https://totalcmd.net/download/inied/main",
+                        "sha256":  "",
+                        "size":  0,
+                        "target":  "plugins/wlx/inied",
+                        "expect":  "inied.wlx64",
+                        "source":  "totalcmd.net"
+                    },
+                    {
+                        "name":  "mMedia",
+                        "version":  "2.62",
+                        "url":  "https://totalcmd.net/download/mmedia/main",
+                        "sha256":  "",
+                        "size":  0,
+                        "target":  "plugins/wlx/mMedia",
+                        "expect":  "mmedia.wlx64",
+                        "source":  "totalcmd.net"
+                    },
+                    {
+                        "name":  "Office2007 (x64)",
+                        "version":  "0.0.6.5",
+                        "url":  "https://totalcmd.net/download/office2007wlx_64/main",
+                        "sha256":  "",
+                        "size":  0,
+                        "target":  "plugins/wlx/Office2007",
+                        "expect":  "Office2007.wlx64",
+                        "source":  "totalcmd.net"
                     }
                 ]
 }

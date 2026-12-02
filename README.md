@@ -94,7 +94,8 @@ writes the skin into `conf\wincmd.ini` with `%COMMANDERKIT_ROOT%` paths, and sta
 Commander again. Font settings in the old `.tpl` files are ignored: they were written for one
 screen resolution. This replaces TC PowerPack's `skins.exe`, which edited `pp_conf.ini`.
 
-**commanderkit** is the default look: the `DEFAULT.BAR` toolbar with icons from Microsoft's
+**commanderkit** is the default look: the `DEFAULT.BAR` toolbar and the `VERTICAL.BAR` bar
+between the panels (`commanderkit.bar`, `commanderkit-vertical.bar`) with icons from Microsoft's
 [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) (MIT License) in
 CommanderKit teal, Total Commander's own file and drive icons, and the system colours, so light
 and dark mode both work. It is in the repository and the release. `skin\buttons.csv` says which
@@ -196,8 +197,17 @@ with `powershell -ExecutionPolicy Bypass -File scripts\<name>.ps1`.
        .\scripts\fetch-plugins.ps1                                      # plugins in pack\plugins\plugins.json
 
    `fetch-plugins.ps1` checks each download against its SHA-256. It replaces the old plugin's
-   files and keeps its settings: a differing new `.ini` is saved as `.ini.new`. RAR packages
-   need 7-Zip; without it the script reports them and the old plugin stays.
+   files and keeps its settings: a differing new `.ini` is saved as `.ini.new`. RAR and 7z
+   packages need 7-Zip; without it the script reports them and the old plugin stays. A
+   package must contain the entry's `expect` file, or the old plugin is left untouched.
+
+   Entries without a SHA-256 (the totalcmd.net packages) are skipped until pinned:
+
+       .\scripts\fetch-plugins.ps1 -Pin
+
+   downloads them, scans each with Windows Defender, records its SHA-256 and size in
+   `plugins.json` (not if Defender reports it) and installs it. Review the result and commit
+   `plugins.json`; from then on every download must match.
 5. **Build:**
 
        .\scripts\build-pack.ps1 -LicenseKey "C:\path\to\wincmd.key"     # your complete pack in dist\CommanderKit
@@ -264,8 +274,11 @@ Never publish a pack built with `-LicenseKey`.
 TC PowerPack 1.6 plugin with its 64-bit status, updates and replacements. Plugins that exist
 only as 32-bit work when Total Commander is started with `/32`.
 
-To add or update a plugin in the manifest, add its official download URL, SHA-256, size and
-target folder to `pack\plugins\plugins.json`, and its entry to `pack\conf\wincmd.ini`.
+To add or update a plugin in the manifest, add its download URL, target folder and the 64-bit
+file it must deliver (`expect`) to `pack\plugins\plugins.json` with an empty `sha256`, run
+`fetch-plugins.ps1 -Pin`, and add its entry to `pack\conf\wincmd.ini` if it is a new plugin.
+Packages come from ghisler.com and the authors' sites (pinned) and from totalcmd.net (pinned
+by you with `-Pin`, as they are community uploads).
 
 ## License
 

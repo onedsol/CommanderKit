@@ -3,9 +3,10 @@
   Builds the CommanderKit skin (pack\skins\commanderkit) from Fluent UI System Icons.
 
 .DESCRIPTION
-  The skin is the button bar of pack\DEFAULT.BAR with each button's icon replaced by an icon
-  from Microsoft's Fluent UI System Icons (MIT License), drawn in CommanderKit teal. File and
-  drive icons stay Total Commander's own, and the colours follow the system.
+  The skin is the button bars of pack\DEFAULT.BAR (top) and pack\VERTICAL.BAR (between the
+  panels) with each button's icon replaced by an icon from Microsoft's Fluent UI System Icons
+  (MIT License), drawn in CommanderKit teal. File and drive icons stay Total Commander's own,
+  and the colours follow the system.
 
     skin\buttons.csv   which icon each command gets (command,icon,folder)
     skin\fluent\       the icons' SVG files (16, 20 and 24 px drawings) and Microsoft's licence
@@ -102,22 +103,30 @@ function Write-Ico([string] $Icon, [string] $Path) {
 
 foreach ($b in $buttons) { Write-Ico $b.icon (Join-Path $out "icons\$($b.icon).ico") }
 
-# Button bar: DEFAULT.BAR with this skin's icon for every mapped command
+# Icons and SVG files no longer in buttons.csv
+$used = $buttons | ForEach-Object { $_.icon }
+Get-ChildItem (Join-Path $out 'icons') -Filter *.ico | Where-Object { $_.BaseName -notin $used } | Remove-Item
+Get-ChildItem $fluent -Filter *.svg | Where-Object { ($_.BaseName -replace '_\d+$', '') -notin $used } | Remove-Item
+
+# Button bars: pack\DEFAULT.BAR (top) and pack\VERTICAL.BAR (between the panels) with this
+# skin's icon for every mapped command
 $enc = [Text.Encoding]::GetEncoding(1252)
-$bar = [IO.File]::ReadAllLines((Join-Path $root 'pack\DEFAULT.BAR'), $enc)
-$cmdOf = @{}
-foreach ($line in $bar) { if ($line -match '^cmd(\d+)=(.+)$') { $cmdOf[$Matches[1]] = $Matches[2].Trim() } }
 $iconOf = @{}; foreach ($b in $buttons) { $iconOf[$b.command.ToLower()] = $b.icon }
 $unmapped = @()
-$newBar = foreach ($line in $bar) {
-  if ($line -match '^button(\d+)=(.+)$') {
-    $cmd = $cmdOf[$Matches[1]]
-    if ($cmd -and $iconOf.ContainsKey($cmd.ToLower())) { "button$($Matches[1])=%COMMANDERKIT_ROOT%\skins\commanderkit\icons\$($iconOf[$cmd.ToLower()]).ico"; continue }
-    if ($cmd) { $unmapped += $cmd }
+foreach ($pair in @(@('DEFAULT.BAR', 'commanderkit.bar'), @('VERTICAL.BAR', 'commanderkit-vertical.bar'))) {
+  $bar = [IO.File]::ReadAllLines((Join-Path $root "pack\$($pair[0])"), $enc)
+  $cmdOf = @{}
+  foreach ($line in $bar) { if ($line -match '^cmd(\d+)=(.+)$') { $cmdOf[$Matches[1]] = $Matches[2].Trim() } }
+  $newBar = foreach ($line in $bar) {
+    if ($line -match '^button(\d+)=(.+)$') {
+      $cmd = $cmdOf[$Matches[1]]
+      if ($cmd -and $iconOf.ContainsKey($cmd.ToLower())) { "button$($Matches[1])=%COMMANDERKIT_ROOT%\skins\commanderkit\icons\$($iconOf[$cmd.ToLower()]).ico"; continue }
+      if ($cmd) { $unmapped += $cmd }
+    }
+    $line
   }
-  $line
+  [IO.File]::WriteAllText((Join-Path $out $pair[1]), (($newBar -join "`r`n") + "`r`n"), $enc)
 }
-[IO.File]::WriteAllText((Join-Path $out 'commanderkit.bar'), (($newBar -join "`r`n") + "`r`n"), $enc)
 
 # The icons' licence travels with them
 Copy-Item (Join-Path $fluent 'LICENSE') (Join-Path $out 'LICENSE-fluentui-system-icons.txt') -Force
@@ -127,4 +136,4 @@ Copy-Item (Join-Path $fluent 'LICENSE') (Join-Path $out 'LICENSE-fluentui-system
   'CursorColor=-1', 'CursorText=-1') -join "`r`n" | Set-Content (Join-Path $out 'commanderkit.tpl') -Encoding ASCII
 
 "Skin written to $out ($($buttons.Count) icons, sizes $($icoSizes -join ', '))"
-if ($unmapped) { "Buttons without a mapped icon (keep DEFAULT.BAR's): $($unmapped -join ', ')" }
+if ($unmapped) { "Buttons without a mapped icon (keep their original icon): $($unmapped -join ', ')" }
