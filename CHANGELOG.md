@@ -5,6 +5,8 @@ All notable changes to CommanderKit. The version is in `VERSION`; change it with
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-02
+
 ### Added
 - The commanderkit skin, now the default look: the toolbar with Microsoft's Fluent UI System
   Icons (MIT) in CommanderKit teal, built by `scripts\make-skin.ps1` from `skin\`. It ships
