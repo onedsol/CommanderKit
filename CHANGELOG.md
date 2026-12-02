@@ -5,6 +5,8 @@ All notable changes to CommanderKit. The version is in `VERSION`; change it with
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-02
+
 ### Added
 - Own icon: a teal diskette with a "CK" label, 16 to 256 px, drawn by `scripts\make-icon.ps1`.
 - `CommanderKit.exe /skin <name>` switches skins: it closes a running Total Commander, applies
